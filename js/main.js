@@ -264,8 +264,8 @@ const PORTFOLIO_DATA = {
             ],
             images: ["imagenes/Camiones.png"],
             tags: ["Realismo", "Camiones", "Tráilers"],
-            gameId: 73042187480950,
-            groupId: 32978022
+            gameId: 117114328069995,
+            groupId: 394336044
         },
         {
             id: 12,
@@ -278,8 +278,7 @@ const PORTFOLIO_DATA = {
             ],
             images: ["imagenes/Minecraft1.png","imagenes/Minecraft2.png","imagenes/Minecraft3.png"],
             tags: ["Bloques", "Minecraft", "Sistema de construcción"],
-            gameId: 73042187480950,
-            groupId: 32978022
+            gameId: 84005438197736,
         },
     ],
 
