@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Admin – Dumar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         :root {
@@ -215,54 +219,95 @@
     </style>
     <link rel="stylesheet" href="css/unslop.css">
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/admin.css?v=1">
 </head>
 <body>
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen">
-    <div class="login-box">
-        <div class="logo">⚙️</div>
-        <h2>Panel de Administración</h2>
-        <p>Introduce tu contraseña para acceder</p>
-        <input type="password" id="pwInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter')doLogin()">
-        <button class="login-btn" onclick="doLogin()">Acceder al panel</button>
-        <div class="login-err" id="loginErr">Contraseña incorrecta</div>
+    <div class="login-shell">
+        <a class="login-brand" href="index.html" aria-label="Volver a Dumar.dev">
+            <span class="brand-badge">D</span>
+            <span class="login-brand-name">Dumar<span>.</span>dev</span>
+            <span class="login-brand-divider" aria-hidden="true"></span>
+            <span class="login-brand-label">Administración</span>
+        </a>
+        <div class="login-box">
+            <div class="login-icon" aria-hidden="true"><i class="fas fa-lock"></i></div>
+            <span class="login-kicker">Espacio privado</span>
+            <h1>Panel de administración</h1>
+            <p>Inicia sesión con el correo de tu cuenta administradora.</p>
+            <form class="login-form" id="adminLoginForm" onsubmit="event.preventDefault();doLogin()">
+                <div>
+                    <label for="emailInput">Correo electrónico</label>
+                    <div class="login-field">
+                        <i class="fas fa-envelope" aria-hidden="true"></i>
+                        <input type="email" id="emailInput" placeholder="tu@correo.com" autocomplete="username" required>
+                    </div>
+                </div>
+                <div>
+                    <label for="pwInput">Contraseña</label>
+                    <div class="login-field">
+                        <i class="fas fa-key" aria-hidden="true"></i>
+                        <input type="password" id="pwInput" placeholder="Tu contraseña" autocomplete="current-password" required>
+                    </div>
+                </div>
+                <button class="login-btn" id="loginBtn" type="submit">Entrar al panel <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+            </form>
+            <div class="login-err" id="loginErr" role="alert" aria-live="polite"></div>
+            <p class="login-security"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Acceso restringido a la cuenta autorizada. No existe registro público.</span></p>
+        </div>
+        <a class="login-back" href="index.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al portafolio</a>
     </div>
 </div>
 
 <div class="app" id="app">
-    <div class="topbar">
-        <div class="brand">⚙️ Panel de Comisiones</div>
+    <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Dumar.dev, volver al portafolio">
+            <span class="brand-badge">D</span>
+            <span class="brand-copy"><strong>Dumar<span>.</span>dev</strong><small>Panel de administración</small></span>
+        </a>
         <div class="right">
-            <span class="ts" id="lastUpdate"></span>
-            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Salir</button>
+            <span class="ts"><span class="sync-dot" aria-hidden="true"></span><span id="lastUpdate">Esperando conexión</span></span>
+            <button class="topbar-link refresh-btn" type="button" onclick="loadTickets()" aria-label="Actualizar solicitudes" title="Actualizar ahora">
+                <i class="fas fa-rotate" aria-hidden="true"></i><span>Actualizar</span>
+            </button>
+            <a class="topbar-link" href="index.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span>Portafolio</span></a>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Cerrar sesión</span></button>
         </div>
-    </div>
+    </header>
 
     <div class="layout">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Navegación y disponibilidad">
             <div class="status-widget">
-                <div class="sw-title">Estado de la Comisión</div>
-                <div class="sw-btns">
-                    <button class="sw-btn" id="sw-open"   onclick="selectStatus('open')">🟢 Abierta</button>
-                    <button class="sw-btn" id="sw-busy"   onclick="selectStatus('busy')">🟡 Ocupada (lista de espera)</button>
-                    <button class="sw-btn" id="sw-closed" onclick="selectStatus('closed')">🔴 Cerrada</button>
+                <div class="widget-heading">
+                    <span class="widget-icon" aria-hidden="true"><i class="fas fa-sliders"></i></span>
+                    <div><div class="sw-title">Disponibilidad</div><div class="widget-caption">Estado de las solicitudes</div></div>
                 </div>
-                <input class="sw-input" type="number" id="slotsInput" placeholder="Cupos disponibles (ej: 2)" min="0">
-                <button class="sw-save" onclick="saveStatus()"><i class="fas fa-save"></i> Guardar</button>
+                <div class="sw-btns" role="group" aria-label="Estado de comisiones">
+                    <button class="sw-btn" id="sw-open" onclick="selectStatus('open')"><i class="fas fa-circle-check" aria-hidden="true"></i> Abierta</button>
+                    <button class="sw-btn" id="sw-busy" onclick="selectStatus('busy')" aria-label="Ocupada o en lista de espera"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Lista de espera</button>
+                    <button class="sw-btn" id="sw-closed" onclick="selectStatus('closed')"><i class="fas fa-circle-xmark" aria-hidden="true"></i> Cerrada</button>
+                </div>
+                <label class="sw-label" for="slotsInput">Cupos disponibles</label>
+                <div class="sw-input-wrap">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                    <input class="sw-input" type="number" id="slotsInput" placeholder="Sin límite" min="0">
+                </div>
+                <button class="sw-save" onclick="saveStatus()"><i class="fas fa-check" aria-hidden="true"></i> Guardar disponibilidad</button>
+            </div>
+            <div class="sb-section" aria-label="Secciones">
+                <span class="sb-label">Gestión</span>
+                <button class="sb-btn active" id="nav-dashboard" onclick="showView('dashboard',this)"><i class="fas fa-chart-pie" aria-hidden="true"></i> Resumen</button>
+                <button class="sb-btn" id="nav-tickets" onclick="showView('tickets',this)"><i class="fas fa-inbox" aria-hidden="true"></i> Solicitudes <span class="badge" id="badge-pending">0</span></button>
+                <button class="sb-btn" id="nav-debts" onclick="showView('debts',this)"><i class="fas fa-wallet" aria-hidden="true"></i> Pagos pendientes <span class="badge yellow" id="badge-debts">0</span></button>
             </div>
             <div class="sb-section">
-                <span class="sb-label">Navegación</span>
-                <button class="sb-btn active" id="nav-dashboard" onclick="showView('dashboard',this)"><i class="fas fa-chart-line"></i> Panel</button>
-                <button class="sb-btn" id="nav-tickets"  onclick="showView('tickets',this)"><i class="fas fa-ticket-alt"></i> Todas las solicitudes <span class="badge" id="badge-pending">0</span></button>
-                <button class="sb-btn" id="nav-debts"    onclick="showView('debts',this)"><i class="fas fa-hand-holding-usd"></i> Pagos pendientes <span class="badge yellow" id="badge-debts">0</span></button>
-            </div>
-            <div class="sb-section">
-                <span class="sb-label">Filtrar por estado</span>
-                <button class="sb-btn" onclick="goFilterTickets('pending')"><i class="fas fa-inbox"></i> Pendiente</button>
-                <button class="sb-btn" onclick="goFilterTickets('reviewing')"><i class="fas fa-search"></i> En revisión</button>
-                <button class="sb-btn" onclick="goFilterTickets('working')"><i class="fas fa-code"></i> En progreso</button>
-                <button class="sb-btn" onclick="goFilterTickets('delivered')"><i class="fas fa-check"></i> Entregado</button>
+                <span class="sb-label">Acceso rápido</span>
+                <button class="sb-btn" onclick="goFilterTickets('pending')"><i class="fas fa-hourglass-start" aria-hidden="true"></i> Pendientes</button>
+                <button class="sb-btn" onclick="goFilterTickets('reviewing')"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> En revisión</button>
+                <button class="sb-btn" onclick="goFilterTickets('working')"><i class="fas fa-code" aria-hidden="true"></i> En progreso</button>
+                <button class="sb-btn" onclick="goFilterTickets('delivered')"><i class="fas fa-circle-check" aria-hidden="true"></i> Entregadas</button>
             </div>
         </aside>
 
@@ -270,44 +315,71 @@
 
             <!-- PANEL PRINCIPAL -->
             <div class="view active" id="view-dashboard">
+                <div class="view-heading">
+                    <div><span class="view-kicker">Centro de trabajo</span><h1>Resumen</h1><p>Lo que requiere tu atención y el estado de tus cobros.</p></div>
+                    <span class="view-meta"><i class="fas fa-clock" aria-hidden="true"></i> Sincronización cada 30 s</span>
+                </div>
                 <div class="kpi-grid" id="kpiGrid"></div>
-                <div class="month-compare">
-                    <div class="mc-title"><i class="fas fa-chart-bar"></i> Ingresos mensuales — Últimos 5 meses (USD)</div>
-                    <div class="mc-bars" id="mcBars"><div style="color:var(--muted);font-size:.85em;padding:8px 0">Cargando…</div></div>
+                <div class="dashboard-focus-grid">
+                    <section class="overview-panel" aria-labelledby="priorityHeading">
+                        <div class="section-hd">
+                            <div>
+                                <h3 id="priorityHeading"><i class="fas fa-bullseye" aria-hidden="true"></i> Requieren atención</h3>
+                                <p class="panel-caption">Pendientes, en revisión o aceptadas por iniciar.</p>
+                            </div>
+                            <button class="panel-link" type="button" onclick="showView('tickets',document.getElementById('nav-tickets'))">Ver todas <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="priority-list" id="priorityList"></div>
+                    </section>
+                    <section class="overview-panel" aria-labelledby="financeHeading">
+                        <div class="section-hd">
+                            <div>
+                                <h3 id="financeHeading"><i class="fas fa-coins" aria-hidden="true"></i> Resumen de cobros</h3>
+                                <p class="panel-caption">Montos separados por moneda para evitar totales engañosos.</p>
+                            </div>
+                            <button class="panel-link" type="button" onclick="showView('debts',document.getElementById('nav-debts'))">Ver pagos <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="finance-summary-list" id="financeSummaryList"></div>
+                    </section>
                 </div>
-                <div class="section-hd">
-                    <h3><i class="fas fa-exclamation-triangle"></i> Clientes que te deben</h3>
-                    <span class="total-badge" id="dashDebtBadge" style="background:rgba(231,76,60,.1);color:var(--red);border:1px solid rgba(231,76,60,.3)">$0 pendiente</span>
-                </div>
-                <div class="debt-list" id="dashDebtList"></div>
-                <div class="section-hd" style="margin-top:24px">
-                    <h3><i class="fas fa-clock"></i> Actividad Reciente</h3>
-                </div>
-                <div class="activity-list" id="activityList"></div>
+                <section class="recent-panel" aria-labelledby="activityHeading">
+                    <div class="section-hd"><h3 id="activityHeading"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Actividad reciente</h3></div>
+                    <div class="activity-list" id="activityList"></div>
+                </section>
             </div>
 
             <!-- TICKETS -->
             <div class="view" id="view-tickets">
+                <div class="view-heading">
+                    <div><span class="view-kicker">Gestión de proyectos</span><h1>Solicitudes</h1><p>Revisa propuestas, actualiza estados y registra pagos.</p></div>
+                </div>
                 <div class="tkt-stats" id="tktStats"></div>
+                <label class="ticket-search" for="ticketSearch">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="ticketSearch" placeholder="Buscar por cliente, ticket o proyecto" oninput="setTicketSearch(this.value)">
+                </label>
                 <div class="tkt-filters" id="tktFilters"></div>
                 <div class="table-wrap">
                     <table>
                         <thead><tr>
-                            <th>Cliente</th><th>Tipo</th><th>Presupuesto (dicho)</th>
-                            <th>Acordado $</th><th>Pagado</th><th>Pendiente</th>
+                            <th>Cliente</th><th>Proyecto</th><th>Presupuesto cliente</th>
+                            <th>Acordado</th><th>Recibido</th><th>Saldo</th>
                             <th>Estado</th><th>Fecha</th>
                         </tr></thead>
                         <tbody id="tableBody"></tbody>
                     </table>
-                    <div class="empty-state" id="emptyState" style="display:none">📭 No se encontraron solicitudes</div>
+                    <div class="empty-state" id="emptyState" style="display:none"><i class="fas fa-inbox" aria-hidden="true"></i><span>No se encontraron solicitudes</span></div>
                 </div>
             </div>
 
             <!-- DEUDAS -->
             <div class="view" id="view-debts">
+                <div class="view-heading">
+                    <div><span class="view-kicker">Control financiero</span><h1>Pagos pendientes</h1><p>Seguimiento de saldos acordados y pagos recibidos.</p></div>
+                </div>
                 <div class="section-hd">
-                    <h3><i class="fas fa-hand-holding-usd"></i> Todos los pagos pendientes</h3>
-                    <span class="total-badge" id="debtViewBadge" style="background:rgba(231,76,60,.1);color:var(--red);border:1px solid rgba(231,76,60,.3)">Cargando…</span>
+                    <h3><i class="fas fa-wallet" aria-hidden="true"></i> Saldos por cobrar</h3>
+                    <span class="total-badge" id="debtViewBadge">Cargando…</span>
                 </div>
                 <div class="debt-list" id="fullDebtList"></div>
             </div>
@@ -318,58 +390,57 @@
 
 <!-- MODAL DETALLE TICKET -->
 <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
         <div class="modal-header">
             <h3 id="mTitle">Detalle de la comisión</h3>
             <div class="modal-header-actions">
                 <button class="delete-ticket-btn" onclick="confirmDeleteTicket()"><i class="fas fa-trash-alt"></i> Eliminar</button>
-                <button class="modal-close" onclick="closeModalDirect()"><i class="fas fa-times"></i></button>
+                <button class="modal-close" aria-label="Cerrar detalle" onclick="closeModalDirect()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
             </div>
         </div>
         <div class="modal-body">
             <div class="md-grid" id="mDetails"></div>
 
             <div class="modal-section">
-                <div class="modal-section-title">💰 Seguimiento de Pagos</div>
+                <div class="modal-section-title"><i class="fas fa-money-bill-transfer" aria-hidden="true"></i> Seguimiento de pagos</div>
                 <div class="pay-row">
                     <div>
-                        <div class="md-lbl" style="margin-bottom:6px">Monto acordado</div>
+                        <label class="md-lbl" for="mAgreed">Monto acordado</label>
                         <input class="pay-input" type="number" id="mAgreed" placeholder="ej: 20" min="0" step="0.01" oninput="renderPayHistory()">
                     </div>
                     <div>
-                        <div class="md-lbl" style="margin-bottom:6px">Moneda / tipo</div>
-                        <input class="pay-input" type="text" id="mCurrency" placeholder="USD / Robux / %">
+                        <label class="md-lbl" for="mCurrency">Moneda / tipo</label>
+                        <input class="pay-input" type="text" id="mCurrency" placeholder="USD / Robux / %" oninput="renderPayHistory()">
                     </div>
                 </div>
-                <div class="md-lbl" style="margin-bottom:6px">Registrar un pago recibido</div>
                 <div class="pay-row">
-                    <input class="pay-input" type="number" id="mPayAmount" placeholder="Monto" min="0" step="0.01">
-                    <input class="pay-input" type="text"   id="mPayNote"   placeholder="Nota (ej: anticipo, saldo)">
+                    <div><label class="md-lbl" for="mPayAmount">Registrar pago recibido</label><input class="pay-input" type="number" id="mPayAmount" placeholder="Monto" min="0" step="0.01"></div>
+                    <div><label class="md-lbl" for="mPayNote">Detalle del pago</label><input class="pay-input" type="text" id="mPayNote" placeholder="Anticipo, saldo…"></div>
                 </div>
-                <button onclick="addPayment()" style="padding:9px 18px;background:rgba(75,181,67,.1);border:1px solid var(--green);border-radius:8px;color:var(--green);font-weight:700;cursor:pointer;font-size:.82em;transition:all .2s" onmouseover="this.style.background='rgba(75,181,67,.2)'" onmouseout="this.style.background='rgba(75,181,67,.1)'">
-                    <i class="fas fa-plus"></i> Agregar pago
+                <button class="add-payment-btn" onclick="addPayment()">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Añadir pago
                 </button>
                 <div class="pay-history" id="mPayHistory"></div>
                 <div class="pay-summary" id="mPaySummary" style="display:none"></div>
             </div>
 
             <div class="modal-section">
-                <div class="modal-section-title">🔄 Estado y mensaje</div>
+                <div class="modal-section-title"><i class="fas fa-list-check" aria-hidden="true"></i> Estado y mensaje</div>
                 <div class="status-btns" id="mStatusBtns"></div>
-                <div class="md-lbl" style="margin-bottom:6px">Mensaje para el cliente (opcional)</div>
-                <textarea class="note-area" id="mNote" placeholder="ej: ¡Aceptado! Te contactaré por Discord."></textarea>
+                <label class="md-lbl" for="mNote">Mensaje para el cliente <span>(opcional)</span></label>
+                <textarea class="note-area" id="mNote" placeholder="Escribe una actualización para el cliente…"></textarea>
             </div>
 
-            <button class="save-modal-btn" onclick="saveTicketChanges()"><i class="fas fa-save"></i> Guardar todos los cambios</button>
+            <button class="save-modal-btn" onclick="saveTicketChanges()"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar cambios</button>
         </div>
     </div>
 </div>
 
 <!-- MODAL CONFIRMAR ELIMINACIÓN -->
-<div class="confirm-overlay" id="confirmOverlay">
+<div class="confirm-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteHeading">
     <div class="confirm-box">
-        <div class="ci">🗑️</div>
-        <h3>¿Eliminar esta solicitud?</h3>
+        <div class="ci" aria-hidden="true"><i class="fas fa-trash-can"></i></div>
+        <h3 id="confirmDeleteHeading">¿Eliminar esta solicitud?</h3>
         <p>Esta acción es <strong style="color:var(--red)">permanente</strong> y no se puede deshacer. El ticket de <span id="confirmClientName" style="color:#ddd;font-weight:700">este cliente</span> será borrado definitivamente.</p>
         <div class="confirm-actions">
             <button class="confirm-cancel" onclick="closeConfirm()"><i class="fas fa-times"></i> Cancelar</button>
@@ -378,40 +449,71 @@
     </div>
 </div>
 
-<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg">¡Guardado!</span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i class="fas fa-circle-check" aria-hidden="true"></i> <span id="toastMsg">Guardado</span></div>
 
 <script>
-const SUPABASE_URL      = 'https://gaxohanwkayubyzypmwu.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdheG9oYW53a2F5dWJ5enlwbXd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTk4NDIsImV4cCI6MjA5MjUzNTg0Mn0.940Rv8zOaC_Q8evvsD-3U0rXpoLF__vb83NrOkKOl78';
-const ADMIN_PASSWORD    = 'Dum@r_.21';
+const sb = supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
 
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let allTickets = [], currentFilter = 'all', ticketQuery = '', activeTicket = null, currentStatus = 'open', mPayments = [];
+let refreshTimer = null, loadingTickets = false, isPanelActive = false;
 
-let allTickets = [], currentFilter = 'all', activeTicket = null, currentStatus = 'open', mPayments = [];
-let refreshTimer = null;
-
-const WORK_LABELS   = { new_game:'Nuevo juego', system:'Script/Sistema', ui:'Diseño UI', bug_fix:'Corrección de bug', collab:'Colaboración', other:'Otro' };
-const PAY_LABELS    = { usd:'💵 USD', robux:'🎮 Robux', percent:'📊 %', discuss:'🤝 A acordar' };
-const URG_LABELS    = { no_rush:'😌 Sin prisa', normal:'⏱ Normal', urgent:'🔥 Urgente' };
+const WORK_LABELS   = { new_game:'Nuevo juego', system:'Script/Sistema', ui:'Diseño UI', bug_fix:'Corrección de bug', bug_fix_game:'Corrección de bugs (Roblox)', new_website:'Nueva web', web_app:'Aplicación web', bug_fix_web:'Corrección web', mobile_app:'App móvil', desktop_app:'App de escritorio', collab:'Colaboración', other:'Otro' };
+const PAY_LABELS    = { usd:'USD', robux:'Robux', percent:'% de ganancias', discuss:'A convenir' };
+const URG_LABELS    = { no_rush:'Sin prisa', normal:'Normal', urgent:'Urgente' };
 const STATUS_LABELS = { pending:'Pendiente', reviewing:'En revisión', accepted:'Aceptado', rejected:'Rechazado', working:'En progreso', delivered:'Entregado' };
 const STATUS_PILLS  = { pending:'s-pending', reviewing:'s-reviewing', accepted:'s-accepted', rejected:'s-rejected', working:'s-working', delivered:'s-delivered' };
 const ALL_STATUSES  = ['pending','reviewing','accepted','rejected','working','delivered'];
 const DOT_COLORS    = { pending:'#555', reviewing:'var(--blue)', accepted:'var(--green)', rejected:'var(--red)', working:'var(--yellow)', delivered:'var(--purple)' };
 
 // ── LOGIN ──
-function doLogin() {
-    if (document.getElementById('pwInput').value === ADMIN_PASSWORD) {
+async function doLogin() {
+    const email = document.getElementById('emailInput').value.trim();
+    const password = document.getElementById('pwInput').value;
+    const errorBox = document.getElementById('loginErr');
+    const loginButton = document.getElementById('loginBtn');
+    errorBox.style.display = 'none';
+    loginButton.disabled = true;
+    loginButton.textContent = 'Verificando...';
+
+    try {
+        const { error: authError } = await sb.auth.signInWithPassword({ email, password });
+        if (authError) throw authError;
+
+        const { data: isAdmin, error: permissionError } = await sb.rpc('is_portfolio_admin');
+        if (permissionError || !isAdmin) {
+            const { error: signOutError } = await sb.auth.signOut();
+            if (signOutError) console.error('Error al cerrar una sesión sin permisos:', signOutError);
+            if (permissionError) throw permissionError;
+            throw new Error('Esta cuenta no está autorizada para administrar el portafolio.');
+        }
+
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('app').style.display = 'block';
-        init();
-    } else {
-        document.getElementById('loginErr').style.display = 'block';
+        isPanelActive = true;
+        await init();
+    } catch (error) {
+        console.error('Error de acceso al panel:', error);
+        errorBox.textContent = error.message || 'No se pudo iniciar sesión.';
+        errorBox.style.display = 'block';
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = 'Acceder al panel';
     }
 }
-function logout() {
+async function logout() {
+    if (refreshTimer) { clearTimeout(refreshTimer); refreshTimer = null; }
+    const { error } = await sb.auth.signOut();
+    if (error) {
+        console.error('Error al cerrar sesión:', error);
+        showToast('No se pudo cerrar sesión: ' + error.message, true);
+        if (isPanelActive) refreshTimer = setTimeout(loadTickets, 30000);
+        return;
+    }
+    isPanelActive = false;
     if (refreshTimer) { clearTimeout(refreshTimer); refreshTimer = null; }
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('app').style.display = 'none';
+    document.getElementById('emailInput').value = '';
     document.getElementById('pwInput').value = '';
 }
 
@@ -419,12 +521,16 @@ async function init() { await loadConfig(); await loadTickets(); }
 
 async function loadConfig() {
     try {
-        const { data } = await sb.from('commission_config').select('*').single();
-        if (!data) return;
+        const { data, error } = await sb.from('commission_config').select('*').single();
+        if (error) throw error;
+        if (!data) throw new Error('No se encontró la configuración de comisiones.');
         currentStatus = data.status || 'open';
         updateSwBtns(currentStatus);
         if (data.slots_available != null) document.getElementById('slotsInput').value = data.slots_available;
-    } catch(e) {}
+    } catch (error) {
+        console.error('Error al cargar configuración:', error);
+        showToast('Error al cargar configuración: ' + error.message, true);
+    }
 }
 function updateSwBtns(s) {
     ['open','busy','closed'].forEach(k => {
@@ -463,15 +569,42 @@ async function saveStatus() {
 // IMPORTANTE: cancelar siempre el timer anterior ANTES de hacer el fetch,
 // para evitar que dos ciclos corran en paralelo.
 async function loadTickets() {
+    if (!isPanelActive || loadingTickets) return;
     if (refreshTimer) { clearTimeout(refreshTimer); refreshTimer = null; }
+    loadingTickets = true;
+    const refreshButton = document.querySelector('.refresh-btn');
+    if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.classList.add('is-loading');
+    }
+    const syncDot = document.querySelector('.sync-dot');
+    syncDot?.classList.replace('is-online', 'is-syncing');
+    syncDot?.classList.add('is-syncing');
+    let requestFailed = false;
+    try {
+        const { data, error } = await sb.from('commissions').select('*').order('created_at', { ascending:false });
+        if (error) throw error;
+        allTickets = data;
+    } catch (error) {
+        requestFailed = true;
+        console.error('Error al cargar solicitudes:', error);
+        syncDot?.classList.remove('is-online', 'is-syncing');
+        syncDot?.classList.add('is-error');
+        if (isPanelActive) showToast('Error al cargar solicitudes: ' + error.message, true);
+    } finally {
+        loadingTickets = false;
+        if (refreshButton) {
+            refreshButton.disabled = false;
+            refreshButton.classList.remove('is-loading');
+        }
+        if (isPanelActive) refreshTimer = setTimeout(loadTickets, 30000);
+    }
 
-    const { data } = await sb.from('commissions').select('*').order('created_at', { ascending:false });
-    allTickets = data || [];
+    if (requestFailed || !isPanelActive) return;
+    syncDot?.classList.remove('is-error', 'is-syncing');
+    syncDot?.classList.add('is-online');
     renderAll();
     document.getElementById('lastUpdate').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-CO');
-
-    // Programar la siguiente recarga en 30s
-    refreshTimer = setTimeout(loadTickets, 30000);
 }
 
 function renderAll() { renderDashboard(); renderTicketsView(); renderDebtsView(); updateBadges(); }
@@ -491,131 +624,276 @@ function goFilterTickets(s) {
 }
 
 // ── DASHBOARD ──
-function renderDashboard() { renderKPIs(); renderMonthBars(); renderDashDebts(); renderActivity(); }
+function renderDashboard() {
+    renderKPIs();
+    renderPriorityList();
+    renderFinanceSummary();
+    renderActivity();
+}
 
-function getMonthTickets(offset=0) {
-    const ref = new Date(); ref.setMonth(ref.getMonth()+offset);
-    return allTickets.filter(t => {
-        const d = new Date(t.created_at);
-        return d.getFullYear()===ref.getFullYear() && d.getMonth()===ref.getMonth();
-    });
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
 }
-function sumPayments(tickets) {
-    return tickets.reduce((s,t) => s + (t.payments_received||[]).reduce((a,p) => a+(parseFloat(p.amount)||0), 0), 0);
+
+function getCurrencyLabel(ticket) {
+    const label = String(ticket.agreed_currency || '').trim();
+    const normalized = label.toLocaleLowerCase('es-CO');
+    if (!label) return 'Sin moneda definida';
+    if (normalized.includes('usd') || normalized.includes('dólar') || normalized === '$') return 'USD';
+    if (normalized.includes('robux')) return 'Robux';
+    if (normalized.includes('%') || normalized.includes('porcentaje')) return '%';
+    return label;
 }
-function sumOwed(tickets) {
-    return tickets.reduce((s,t) => {
-        if (!t.agreed_amount) return s;
-        const paid = (t.payments_received||[]).reduce((a,p) => a+(parseFloat(p.amount)||0), 0);
-        const o = parseFloat(t.agreed_amount) - paid;
-        return s + (o>0 ? o : 0);
+
+function getPaymentCurrency(ticket, payment) {
+    return getCurrencyLabel({ agreed_currency: payment.currency || ticket.agreed_currency });
+}
+
+function getTicketPaid(ticket, currency = null) {
+    return (ticket.payments_received || []).reduce((total, payment) => {
+        const matchesCurrency = !currency || getPaymentCurrency(ticket, payment) === currency;
+        return total + (matchesCurrency ? parseFloat(payment.amount) || 0 : 0);
     }, 0);
 }
 
-function renderKPIs() {
-    const mo=getMonthTickets(0), lm=getMonthTickets(-1);
-    const earnMo=sumPayments(mo), earnLm=sumPayments(lm);
-    const earnAll=sumPayments(allTickets), owed=sumOwed(allTickets);
-    const diff = earnLm>0 ? ((earnMo-earnLm)/earnLm*100).toFixed(0) : null;
-    const trend = diff!==null ? `<span class="kpi-trend ${diff>=0?'trend-up':'trend-down'}">${diff>=0?'▲':'▼'} ${Math.abs(diff)}%</span>` : '';
-    const kpis = [
-        { icon:'💵', val:'$'+earnMo.toFixed(2), lbl:'Ganado este mes', color:'var(--gold)', extra:trend },
-        { icon:'📅', val:'$'+earnLm.toFixed(2), lbl:'Ganado el mes pasado', color:'#aaa' },
-        { icon:'💰', val:'$'+earnAll.toFixed(2), lbl:'Total ganado (histórico)', color:'var(--green)' },
-        { icon:'⚠️', val:'$'+owed.toFixed(2), lbl:'Total que te deben', color:'var(--red)' },
-        { icon:'📥', val:allTickets.filter(t=>t.status==='pending').length, lbl:'Solicitudes pendientes', color:'#777' },
-        { icon:'🔧', val:allTickets.filter(t=>t.status==='working').length, lbl:'En progreso', color:'var(--yellow)' },
-        { icon:'📦', val:allTickets.length, lbl:'Total de comisiones', color:'var(--blue)' },
-    ];
-    document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
-        <div class="kpi">
-            <div class="kpi-icon">${k.icon}</div>
-            <div class="kpi-val" style="color:${k.color}">${k.val}</div>
-            <div class="kpi-label">${k.lbl}</div>
-            ${k.extra||''}
-        </div>`).join('');
+function formatAmount(amount, currency) {
+    const formatted = (Number(amount) || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 });
+    const label = String(currency || '').trim();
+    const normalized = label.toLocaleLowerCase('es-CO');
+
+    if (normalized.includes('usd') || normalized.includes('dólar') || normalized === '$') return `$${formatted} USD`;
+    if (normalized.includes('robux')) return `${formatted} Robux`;
+    if (normalized.includes('%') || normalized.includes('porcentaje')) return `${formatted}%`;
+    if (!label || normalized.includes('sin moneda')) return `${formatted} · moneda sin definir`;
+    return `${formatted} ${label}`;
 }
 
-function renderMonthBars() {
-    const months = [];
-    for(let i=-4; i<=0; i++) {
-        const d = new Date(); d.setMonth(d.getMonth()+i);
-        months.push({
-            label: d.toLocaleDateString('es-CO',{month:'short',year:'2-digit'}),
-            amt: sumPayments(getMonthTickets(i)),
-            isCurr: i===0
-        });
-    }
-    const max = Math.max(...months.map(m=>m.amt), 1);
-    document.getElementById('mcBars').innerHTML = months.map(m => {
-        const pct = (m.amt/max*100).toFixed(1);
-        return `<div class="mc-row">
-            <div class="mc-month-lbl">${m.label}</div>
-            <div class="mc-bar-wrap"><div class="mc-bar ${m.isCurr?'curr':'prev'}" style="width:${pct}%">${pct>18?'$'+m.amt.toFixed(0):''}</div></div>
-            <div class="mc-amt">$${m.amt.toFixed(0)}</div>
-        </div>`;
-    }).join('');
+function formatPaymentsByCurrency(ticket) {
+    const totals = new Map();
+    (ticket.payments_received || []).forEach(payment => {
+        const currency = getPaymentCurrency(ticket, payment);
+        totals.set(currency, (totals.get(currency) || 0) + (parseFloat(payment.amount) || 0));
+    });
+    return Array.from(totals, ([currency, amount]) => formatAmount(amount, currency)).join(' · ');
 }
 
 function getDebtors() {
     return allTickets
-        .filter(t => t.agreed_amount > 0)
-        .map(t => {
-            const paid = (t.payments_received||[]).reduce((s,p) => s+(parseFloat(p.amount)||0), 0);
-            return {...t, paid, owed: parseFloat(t.agreed_amount) - paid};
+        .map(ticket => {
+            const agreed = parseFloat(ticket.agreed_amount) || 0;
+            const currency = getCurrencyLabel(ticket);
+            const paid = getTicketPaid(ticket, currency);
+            return { ...ticket, paid, owed: Math.max(0, agreed - paid), currency };
         })
-        .filter(t => t.owed > 0.001)
-        .sort((a,b) => b.owed-a.owed);
+        .filter(ticket => ticket.agreed_amount > 0 && ticket.owed > 0.001)
+        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 }
 
-function debtCardHTML(d) {
-    const pct = Math.min(100, (d.paid/d.agreed_amount*100)).toFixed(0);
-    const ini = d.client_name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-    return `<div class="debt-card">
-        <div class="debt-avatar">${ini}</div>
+function getFinanceSummaries() {
+    const summaries = new Map();
+
+    allTickets.forEach(ticket => {
+        const agreed = Math.max(0, parseFloat(ticket.agreed_amount) || 0);
+        if (agreed > 0) {
+            const currency = getCurrencyLabel(ticket);
+            const key = currency.toLocaleLowerCase('es-CO');
+            const summary = summaries.get(key) || { currency, agreed: 0, received: 0, outstanding: 0, projects: new Set(), hasAgreed: false };
+            summary.agreed += agreed;
+            summary.outstanding += Math.max(0, agreed - getTicketPaid(ticket, currency));
+            summary.hasAgreed = true;
+            summary.projects.add(ticket.id);
+            summaries.set(key, summary);
+        }
+
+        (ticket.payments_received || []).forEach(payment => {
+            const received = parseFloat(payment.amount) || 0;
+            if (received <= 0) return;
+            const currency = getPaymentCurrency(ticket, payment);
+            const key = currency.toLocaleLowerCase('es-CO');
+            const summary = summaries.get(key) || { currency, agreed: 0, received: 0, outstanding: 0, projects: new Set(), hasAgreed: false };
+            summary.received += received;
+            summary.projects.add(ticket.id);
+            summaries.set(key, summary);
+        });
+    });
+
+    return Array.from(summaries.values())
+        .map(summary => ({ ...summary, projects: summary.projects.size }));
+}
+
+function renderKPIs() {
+    const debtors = getDebtors();
+    const kpis = [
+        { icon: 'fa-inbox', value: allTickets.filter(ticket => ticket.status === 'pending').length, label: 'Nuevas solicitudes', detail: 'Pendientes de revisar', color: 'var(--admin-blue)' },
+        { icon: 'fa-magnifying-glass', value: allTickets.filter(ticket => ticket.status === 'reviewing').length, label: 'En evaluación', detail: 'Revisión de alcance', color: 'var(--admin-accent)' },
+        { icon: 'fa-code', value: allTickets.filter(ticket => ticket.status === 'working').length, label: 'En desarrollo', detail: 'Proyectos activos', color: 'var(--admin-purple)' },
+        { icon: 'fa-wallet', value: debtors.length, label: 'Con saldo pendiente', detail: 'Proyectos por cobrar', color: 'var(--admin-warn)' }
+    ];
+
+    document.getElementById('kpiGrid').innerHTML = kpis.map(item => `
+        <article class="kpi">
+            <div class="kpi-icon" style="color:${item.color}"><i class="fas ${item.icon}" aria-hidden="true"></i></div>
+            <div class="kpi-val">${item.value}</div>
+            <div class="kpi-label">${item.label}</div>
+            <div class="kpi-meta">${item.detail}</div>
+        </article>`).join('');
+}
+
+function renderPriorityList() {
+    const list = document.getElementById('priorityList');
+    const urgencyOrder = { urgent: 0, normal: 1, no_rush: 2 };
+    const priority = allTickets
+        .filter(ticket => ['pending', 'reviewing', 'accepted'].includes(ticket.status))
+        .sort((a, b) => {
+            const urgencyDifference = (urgencyOrder[a.urgency] ?? 1) - (urgencyOrder[b.urgency] ?? 1);
+            return urgencyDifference || new Date(b.created_at) - new Date(a.created_at);
+        })
+        .slice(0, 5);
+
+    list.replaceChildren();
+    if (priority.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'panel-empty';
+        empty.innerHTML = '<i class="fas fa-circle-check" aria-hidden="true"></i><span>No hay solicitudes que requieran atención.</span>';
+        list.appendChild(empty);
+        return;
+    }
+
+    priority.forEach(ticket => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'priority-item';
+        item.addEventListener('click', () => openModal(ticket));
+
+        const content = document.createElement('span');
+        content.className = 'priority-content';
+        const firstLine = document.createElement('span');
+        firstLine.className = 'priority-first-line';
+        const client = document.createElement('strong');
+        client.className = 'priority-client';
+        client.textContent = ticket.client_name;
+        const status = document.createElement('span');
+        status.className = `s-pill ${STATUS_PILLS[ticket.status] || 's-pending'}`;
+        status.textContent = STATUS_LABELS[ticket.status] || ticket.status;
+        firstLine.append(client, status);
+
+        const detail = document.createElement('span');
+        detail.className = 'priority-detail';
+        detail.textContent = `${WORK_LABELS[ticket.work_type] || ticket.work_type} · ${ticket.ticket_id}`;
+        const meta = document.createElement('span');
+        meta.className = 'priority-meta';
+        const budget = document.createElement('span');
+        budget.textContent = `Presupuesto: ${ticket.budget || 'Sin indicar'}`;
+        const urgency = document.createElement('span');
+        urgency.className = ticket.urgency === 'urgent' ? 'priority-urgent' : '';
+        urgency.textContent = ticket.urgency === 'urgent' ? 'Urgente' : (URG_LABELS[ticket.urgency] || 'Normal');
+        meta.append(budget, urgency);
+        content.append(firstLine, detail, meta);
+
+        const arrow = document.createElement('i');
+        arrow.className = 'fas fa-arrow-right priority-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        item.append(content, arrow);
+        list.appendChild(item);
+    });
+}
+
+function renderFinanceSummary() {
+    const list = document.getElementById('financeSummaryList');
+    const summaries = getFinanceSummaries();
+    list.replaceChildren();
+
+    if (summaries.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'panel-empty';
+        empty.innerHTML = '<i class="fas fa-coins" aria-hidden="true"></i><span>Aún no hay montos acordados o pagos registrados.</span>';
+        list.appendChild(empty);
+        return;
+    }
+
+    summaries.forEach(summary => {
+        const row = document.createElement('article');
+        row.className = 'finance-summary-row';
+        const heading = document.createElement('div');
+        heading.className = 'finance-summary-heading';
+        const currency = document.createElement('strong');
+        currency.textContent = summary.currency;
+        const projects = document.createElement('span');
+        projects.textContent = `${summary.projects} ${summary.projects === 1 ? 'proyecto' : 'proyectos'}`;
+        heading.append(currency, projects);
+
+        const values = document.createElement('div');
+        values.className = 'finance-values';
+        [
+            ['Acordado', summary.hasAgreed ? summary.agreed : null],
+            ['Recibido', summary.received],
+            ['Por cobrar', summary.hasAgreed ? summary.outstanding : null]
+        ].forEach(([label, amount]) => {
+            const metric = document.createElement('div');
+            metric.className = 'finance-metric';
+            const metricLabel = document.createElement('span');
+            metricLabel.textContent = label;
+            const metricValue = document.createElement('strong');
+            metricValue.textContent = amount === null ? '—' : formatAmount(amount, summary.currency);
+            metric.append(metricLabel, metricValue);
+            values.appendChild(metric);
+        });
+
+        row.append(heading, values);
+        list.appendChild(row);
+    });
+}
+
+function debtCardHTML(debtor) {
+    const percentagePaid = debtor.agreed_amount > 0
+        ? Math.min(100, (debtor.paid / debtor.agreed_amount) * 100).toFixed(0)
+        : '0';
+    const initials = debtor.client_name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 2);
+
+    return `<article class="debt-card">
+        <div class="debt-avatar">${escapeHTML(initials)}</div>
         <div class="debt-info">
-            <div class="debt-name">${d.client_name}</div>
-            <div class="debt-sub">${d.ticket_id}</div>
-            <div class="debt-work">${WORK_LABELS[d.work_type]||d.work_type}</div>
-            <div class="debt-progress"><div class="debt-progress-fill" style="width:${pct}%"></div></div>
+            <div class="debt-name">${escapeHTML(debtor.client_name)}</div>
+            <div class="debt-sub">${escapeHTML(debtor.ticket_id)}</div>
+            <div class="debt-work">${escapeHTML(WORK_LABELS[debtor.work_type] || debtor.work_type)}</div>
+            <div class="debt-progress"><div class="debt-progress-fill" style="width:${percentagePaid}%"></div></div>
         </div>
         <div class="debt-amounts">
-            <div class="debt-agreed">Acordado: $${parseFloat(d.agreed_amount).toFixed(2)}</div>
-            <div class="debt-agreed">Pagado: $${d.paid.toFixed(2)} (${pct}%)</div>
-            <div class="debt-owed">Debe $${d.owed.toFixed(2)}</div>
+            <div class="debt-agreed">Acordado: ${escapeHTML(formatAmount(debtor.agreed_amount, debtor.currency))}</div>
+            <div class="debt-agreed">Recibido: ${escapeHTML(formatAmount(debtor.paid, debtor.currency))} (${percentagePaid}%)</div>
+            <div class="debt-owed">Saldo: ${escapeHTML(formatAmount(debtor.owed, debtor.currency))}</div>
         </div>
-        <button class="debt-pay-btn" onclick="event.stopPropagation();openModal(allTickets.find(t=>t.id===${d.id}))">
-            <i class="fas fa-plus"></i> Registrar
+        <button class="debt-pay-btn" data-ticket-id="${escapeHTML(debtor.id)}" onclick="event.stopPropagation();openModal(allTickets.find(ticket=>String(ticket.id)===this.dataset.ticketId))">
+            <i class="fas fa-plus" aria-hidden="true"></i> Registrar pago
         </button>
-    </div>`;
-}
-
-function renderDashDebts() {
-    const d = getDebtors(), total = d.reduce((s,x)=>s+x.owed, 0);
-    document.getElementById('dashDebtBadge').textContent = '$'+total.toFixed(2)+' pendiente';
-    document.getElementById('dashDebtList').innerHTML = d.length===0
-        ? '<div class="debt-empty"><div class="dei">🎉</div>¡Nadie te debe nada!</div>'
-        : d.slice(0,5).map(debtCardHTML).join('');
+    </article>`;
 }
 
 function renderActivity() {
-    const recent = [...allTickets].sort((a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at)).slice(0,6);
-    document.getElementById('activityList').innerHTML = recent.map(t=>`
+    const recent = [...allTickets]
+        .sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at))
+        .slice(0, 6);
+    document.getElementById('activityList').innerHTML = recent.length ? recent.map(ticket => `
         <div class="act-item">
-            <div class="act-dot" style="background:${DOT_COLORS[t.status]||'#555'}"></div>
-            <div class="act-text"><strong>${t.client_name}</strong> — ${STATUS_LABELS[t.status]} · ${WORK_LABELS[t.work_type]||t.work_type}</div>
-            <div class="act-time">${timeAgo(t.updated_at||t.created_at)}</div>
-        </div>`).join('');
+            <div class="act-dot" style="background:${DOT_COLORS[ticket.status] || '#555'}"></div>
+            <div class="act-text"><strong>${escapeHTML(ticket.client_name)}</strong> — ${escapeHTML(STATUS_LABELS[ticket.status] || ticket.status)} · ${escapeHTML(WORK_LABELS[ticket.work_type] || ticket.work_type)}</div>
+            <div class="act-time">${escapeHTML(timeAgo(ticket.updated_at || ticket.created_at))}</div>
+        </div>`).join('') : '<div class="panel-empty"><i class="fas fa-clock" aria-hidden="true"></i><span>Aún no hay actividad reciente.</span></div>';
 }
 
-// ── VISTA DE DEUDAS ──
 function renderDebtsView() {
-    const d = getDebtors(), total = d.reduce((s,x)=>s+x.owed, 0);
-    document.getElementById('debtViewBadge').textContent = '$'+total.toFixed(2)+' total pendiente';
-    document.getElementById('badge-debts').textContent = d.length;
-    document.getElementById('fullDebtList').innerHTML = d.length===0
-        ? '<div class="debt-empty"><div class="dei">🎉</div>¡Todos los clientes están al día!</div>'
-        : d.map(debtCardHTML).join('');
+    const debtors = getDebtors();
+    document.getElementById('debtViewBadge').textContent = `${debtors.length} ${debtors.length === 1 ? 'proyecto' : 'proyectos'} con saldo`;
+    document.getElementById('badge-debts').textContent = debtors.length;
+    document.getElementById('fullDebtList').innerHTML = debtors.length
+        ? debtors.map(debtCardHTML).join('')
+        : '<div class="panel-empty"><i class="fas fa-circle-check" aria-hidden="true"></i><span>Todos los pagos están al día.</span></div>';
 }
 
 // ── TABLA DE TICKETS ──
@@ -633,33 +911,58 @@ function renderTicketsView() {
         `<button class="tf-btn ${currentFilter===f.k?'active':''}" onclick="setFilter('${f.k}',this)">${f.l}</button>`
     ).join('');
 
-    const filtered = currentFilter==='all' ? allTickets : allTickets.filter(t=>t.status===currentFilter);
+    const query = ticketQuery.trim().toLocaleLowerCase('es-CO');
+    const filtered = allTickets.filter(ticket => {
+        const matchesStatus = currentFilter === 'all' || ticket.status === currentFilter;
+        const searchText = [
+            ticket.client_name,
+            ticket.ticket_id,
+            ticket.work_type,
+            WORK_LABELS[ticket.work_type],
+            ticket.roblox_user,
+            ticket.description,
+            ticket.budget
+        ].filter(Boolean).join(' ').toLocaleLowerCase('es-CO');
+        return matchesStatus && (!query || searchText.includes(query));
+    });
     const body = document.getElementById('tableBody');
-    document.getElementById('emptyState').style.display = filtered.length===0 ? 'block' : 'none';
+    const emptyState = document.getElementById('emptyState');
+    emptyState.style.display = filtered.length === 0 ? 'grid' : 'none';
+    emptyState.querySelector('span').textContent = query
+        ? 'No hay resultados para esa búsqueda.'
+        : 'No se encontraron solicitudes.';
     body.innerHTML = '';
     filtered.forEach(t => {
-        const paid = (t.payments_received||[]).reduce((s,p)=>s+(parseFloat(p.amount)||0), 0);
-        const owed = t.agreed_amount>0 ? Math.max(0, parseFloat(t.agreed_amount)-paid) : null;
+        const currency = getCurrencyLabel(t);
+        const paid = getTicketPaid(t, currency);
+        const receivedSummary = formatPaymentsByCurrency(t);
+        const agreed = parseFloat(t.agreed_amount) || 0;
+        const owed = agreed > 0 ? Math.max(0, agreed - paid) : null;
         const date = new Date(t.created_at).toLocaleDateString('es-CO',{month:'short',day:'numeric'});
         const tr = document.createElement('tr');
         tr.onclick = () => openModal(t);
         tr.innerHTML = `
-            <td><div class="td-name">${t.client_name}</div><div class="td-ticket">${t.ticket_id}</div></td>
-            <td style="color:#bbb;font-size:.83em">${WORK_LABELS[t.work_type]||t.work_type}</td>
-            <td class="td-budget">${t.budget}</td>
-            <td style="color:#bbb;font-size:.83em">${t.agreed_amount?'$'+parseFloat(t.agreed_amount).toFixed(2):'—'}</td>
-            <td style="color:var(--green);font-weight:700;font-size:.85em">${t.agreed_amount?'$'+paid.toFixed(2):'—'}</td>
-            <td style="font-weight:800;font-size:.85em;color:${owed>0?'var(--red)':'var(--green)'}">${owed!==null?(owed>0?'$'+owed.toFixed(2):'✓ Pagado'):'—'}</td>
-            <td><span class="s-pill ${STATUS_PILLS[t.status]||''}">${STATUS_LABELS[t.status]||t.status}</span></td>
-            <td class="td-date">${date}</td>`;
+            <td><div class="td-name">${escapeHTML(t.client_name)}</div><div class="td-ticket">${escapeHTML(t.ticket_id)}</div></td>
+            <td>${escapeHTML(WORK_LABELS[t.work_type] || t.work_type)}</td>
+            <td class="td-budget">${escapeHTML(t.budget)}</td>
+            <td>${agreed > 0 ? escapeHTML(formatAmount(agreed, t.agreed_currency)) : '—'}</td>
+            <td class="td-paid">${receivedSummary ? escapeHTML(receivedSummary) : '—'}</td>
+            <td class="${owed === null ? '' : owed > 0 ? 'td-owed' : 'td-settled'}">${owed === null ? '—' : owed > 0 ? escapeHTML(formatAmount(owed, currency)) : 'Al día'}</td>
+            <td><span class="s-pill ${STATUS_PILLS[t.status] || ''}">${escapeHTML(STATUS_LABELS[t.status] || t.status)}</span></td>
+            <td class="td-date">${escapeHTML(date)}</td>`;
         body.appendChild(tr);
     });
 }
 
 function setFilter(f, el) {
     currentFilter = f;
-    document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tf-btn').forEach(button => button.classList.remove('active'));
     el?.classList.add('active');
+    renderTicketsView();
+}
+
+function setTicketSearch(query) {
+    ticketQuery = query;
     renderTicketsView();
 }
 
@@ -692,8 +995,8 @@ function openModal(t) {
     ];
     document.getElementById('mDetails').innerHTML = dets.map(d=>`
         <div class="md-item${d.full?' full':''}">
-            <div class="md-lbl">${d.l}</div>
-            <div class="md-val">${d.v||'—'}</div>
+            <div class="md-lbl">${escapeHTML(d.l)}</div>
+            <div class="md-val">${escapeHTML(d.v || '—')}</div>
         </div>`).join('');
     document.getElementById('mStatusBtns').innerHTML = ALL_STATUSES.map(s=>
         `<button class="s-change-btn ${s===t.status?'current':''}" onclick="pickStatus('${s}',this)">${STATUS_LABELS[s]}</button>`
@@ -714,6 +1017,7 @@ function addPayment() {
     mPayments.push({
         amount,
         note: document.getElementById('mPayNote').value.trim(),
+        currency: document.getElementById('mCurrency').value.trim() || null,
         date: new Date().toISOString()
     });
     document.getElementById('mPayAmount').value = '';
@@ -725,15 +1029,16 @@ function removePayment(i) { mPayments.splice(i, 1); renderPayHistory(); }
 
 function renderPayHistory() {
     const agreed = parseFloat(document.getElementById('mAgreed').value) || 0;
-    const totalPaid = mPayments.reduce((s,p) => s+(parseFloat(p.amount)||0), 0);
+    const currency = getCurrencyLabel({ agreed_currency: document.getElementById('mCurrency').value });
+    const totalPaid = getTicketPaid({ agreed_currency: currency, payments_received: mPayments }, currency);
     const owed = agreed>0 ? Math.max(0, agreed-totalPaid) : null;
     document.getElementById('mPayHistory').innerHTML = mPayments.length===0
-        ? '<div style="color:var(--muted);font-size:.8em;padding:8px 0">Sin pagos registrados aún</div>'
+        ? '<div class="pay-empty">Todavía no registras pagos.</div>'
         : mPayments.map((p,i) => `<div class="pay-entry">
-            <div class="pay-entry-info">$${parseFloat(p.amount).toFixed(2)} ${p.note?'· '+p.note:''} <span style="color:var(--muted)">· ${new Date(p.date).toLocaleDateString('es-CO',{month:'short',day:'numeric'})}</span></div>
-            <div style="display:flex;align-items:center;gap:8px">
-                <span class="pay-entry-amount">+$${parseFloat(p.amount).toFixed(2)}</span>
-                <button class="pay-entry-del" onclick="removePayment(${i})"><i class="fas fa-times"></i></button>
+            <div class="pay-entry-info">${escapeHTML(formatAmount(p.amount, p.currency || currency))} ${p.note ? `· ${escapeHTML(p.note)}` : ''} <span>· ${escapeHTML(new Date(p.date).toLocaleDateString('es-CO',{month:'short',day:'numeric'}))}</span></div>
+            <div class="pay-entry-actions">
+                <span class="pay-entry-amount">+${escapeHTML(formatAmount(p.amount, p.currency || currency))}</span>
+                <button class="pay-entry-del" aria-label="Eliminar pago" onclick="removePayment(${i})"><i class="fas fa-xmark" aria-hidden="true"></i></button>
             </div>
           </div>`).join('');
 
@@ -741,9 +1046,9 @@ function renderPayHistory() {
     if (mPayments.length > 0) {
         sumEl.style.display = 'flex';
         sumEl.innerHTML = `
-            <div class="ps-item"><div class="ps-val" style="color:var(--gold)">$${agreed>0?agreed.toFixed(2):'—'}</div><div class="ps-lbl">Acordado</div></div>
-            <div class="ps-item"><div class="ps-val" style="color:var(--green)">$${totalPaid.toFixed(2)}</div><div class="ps-lbl">Recibido</div></div>
-            <div class="ps-item"><div class="ps-val" style="color:${owed>0?'var(--red)':'var(--green)'}">${owed!==null?'$'+owed.toFixed(2):'—'}</div><div class="ps-lbl">Pendiente</div></div>`;
+            <div class="ps-item"><div class="ps-val">${agreed > 0 ? escapeHTML(formatAmount(agreed, currency)) : '—'}</div><div class="ps-lbl">Acordado</div></div>
+            <div class="ps-item"><div class="ps-val">${escapeHTML(formatAmount(totalPaid, currency))}</div><div class="ps-lbl">Recibido</div></div>
+            <div class="ps-item"><div class="ps-val">${owed !== null ? escapeHTML(formatAmount(owed, currency)) : '—'}</div><div class="ps-lbl">Pendiente</div></div>`;
     } else { sumEl.style.display = 'none'; }
 }
 
@@ -758,22 +1063,27 @@ async function saveTicketChanges() {
 
     const updateData = {
         status: newStatus,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
+        admin_note: note,
+        agreed_amount: agreed,
+        agreed_currency: currency,
+        payments_received: paymentsPayload
     };
-    if (note !== null) updateData.admin_note = note;
-    if (agreed !== null) updateData.agreed_amount = agreed;
-    if (currency !== null) updateData.agreed_currency = currency;
-    updateData.payments_received = paymentsPayload;
 
     try {
-        const { error } = await sb
+        const { data, error } = await sb
             .from('commissions')
             .update(updateData)
-            .eq('id', activeTicket.id);
+            .eq('id', activeTicket.id)
+            .select('id');
 
         if (error) {
             console.error('Supabase error:', error);
             showToast('Error: ' + (error.message || 'No se pudo guardar'), true);
+            return;
+        }
+        if (!data || data.length === 0) {
+            showToast('No se guardaron los cambios: el ticket no existe o no tienes permisos.', true);
             return;
         }
 

@@ -349,6 +349,8 @@
         'Descripción Detallada del Proyecto': 'Project details',
         'Explica qué necesitas exactamente: mecánicas, número de scripts, sistemas, referencias o problemas a solucionar. Cuanto más detalle, más rápido podré responder.': 'Describe what you need: mechanics, scripts, systems, references, or issues to fix. The more detail you provide, the sooner I can respond.',
         'Presupuesto Estimado': 'Estimated budget',
+        'Contacto preferido': 'Preferred contact',
+        'Correo o usuario de Discord': 'Email or Discord username',
         'Nivel de Urgencia': 'Urgency',
         'Sin prisa': 'No rush',
         'Normal': 'Normal',

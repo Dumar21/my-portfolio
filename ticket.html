@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/unslop.css">
     <link rel="stylesheet" href="css/site.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
     <style>
         .ticket-header {
             padding-top: 130px;
@@ -255,12 +256,12 @@
     <main class="container ticket-header">
         <span class="section-badge"><i class="fas fa-search"></i> Estado en Vivo</span>
         <h1 class="hero-title" style="margin-bottom:14px;">Rastrea tu <span>Ticket de Comisión</span></h1>
-        <p class="hero-subtitle" style="margin-bottom:36px;">Ingresa el código que recibiste al enviar tu solicitud (ej. DM-XXXXXX).</p>
+        <p class="hero-subtitle" style="margin-bottom:36px;">Ingresa el código que recibiste al enviar tu solicitud (ej. DM-XXXXXXXXXXXX).</p>
 
         <!-- Search Input -->
         <div class="search-box-wrap">
             <div class="search-input-group">
-                <input type="text" id="ticketInput" class="search-input-field" placeholder="DM-XXXXXX" maxlength="15">
+                <input type="text" id="ticketInput" class="search-input-field" placeholder="DM-XXXXXXXXXXXX" maxlength="15">
                 <button class="btn btn-primary" onclick="searchTicket()">
                     <i class="fas fa-search"></i> Consultar
                 </button>
@@ -273,6 +274,9 @@
 
         <div id="notFound" style="display:none;color:#f87171;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);padding:18px;border-radius:var(--radius-md);max-width:580px;margin:0 auto 40px;">
             <i class="fas fa-times-circle"></i> No se encontró ningún ticket con ese código. Verifica el número e intenta nuevamente.
+        </div>
+        <div id="lookupError" role="alert" style="display:none;color:#fbbf24;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);padding:18px;border-radius:var(--radius-md);max-width:580px;margin:0 auto 40px;">
+            <i class="fas fa-triangle-exclamation"></i> No se pudo consultar el ticket. Inténtalo de nuevo más tarde.
         </div>
 
         <!-- Result Card -->
@@ -309,15 +313,13 @@
 
     <script src="js/site.js?v=4"></script>
     <script>
-        const SUPABASE_URL = 'https://gaxohanwkayubyzypmwu.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdheG9oYW53a2F5dWJ5enlwbXd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTk4NDIsImV4cCI6MjA5MjUzNTg0Mn0.940Rv8zOaC_Q8evvsD-3U0rXpoLF__vb83NrOkKOl78';
-        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const sb = supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
 
         const STATUS_CONFIG = {
             pending:     { label:'Pendiente de Revisión', pill:'pill-pending', step:0 },
             reviewing:   { label:'En Evaluación', pill:'pill-reviewing', step:1 },
             accepted:    { label:'Aceptado / En Espera', pill:'pill-accepted', step:2 },
-            in_progress: { label:'En Desarrollo', pill:'pill-in_progress', step:3 },
+            working:     { label:'En Desarrollo', pill:'pill-in_progress', step:3 },
             delivered:   { label:'Entregado y Completado', pill:'pill-delivered', step:4 },
             rejected:    { label:'No Aceptado', pill:'pill-rejected', step:2 }
         };
@@ -336,7 +338,7 @@
             bug_fix_web:'Bugs Web', mobile_app:'App Móvil', desktop_app:'App Escritorio',
             collab:'Colaboración / %', other:'Otro'
         };
-        const URGENCY_LABELS = { normal:'Normal', urgent:'Urgente' };
+        const URGENCY_LABELS = { no_rush:'Sin prisa', normal:'Normal', urgent:'Urgente' };
         let ticketCreatedAt = null;
 
         function formatTicketDate(value) {
@@ -350,18 +352,18 @@
 
             document.getElementById('resultCard').style.display = 'none';
             document.getElementById('notFound').style.display = 'none';
+            document.getElementById('lookupError').style.display = 'none';
             document.getElementById('loadingState').style.display = 'block';
 
             try {
-                const { data, error } = await sb
-                    .from('commissions')
-                    .select('*')
-                    .eq('ticket_id', raw)
-                    .single();
+                const { data, error } = await sb.rpc('lookup_public_commission_ticket', {
+                    p_ticket_id: raw
+                });
 
                 document.getElementById('loadingState').style.display = 'none';
 
-                if (error || !data) {
+                if (error) throw error;
+                if (!data) {
                     document.getElementById('notFound').style.display = 'block';
                     return;
                 }
@@ -370,8 +372,9 @@
                 document.getElementById('resultCard').style.display = 'block';
 
             } catch (e) {
+                console.error('Error al consultar el ticket:', e);
                 document.getElementById('loadingState').style.display = 'none';
-                document.getElementById('notFound').style.display = 'block';
+                document.getElementById('lookupError').style.display = 'block';
             }
         }
 
