@@ -222,28 +222,120 @@
             position: relative;
         }
 
-        .select-control .form-select {
+        .select-control .work-type-trigger {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             min-height: 56px;
-            appearance: none;
-            -webkit-appearance: none;
             padding: 14px 48px 14px 46px;
             border-radius: 12px !important;
             border-color: rgba(255, 255, 255, 0.14) !important;
             background: #101318 !important;
             cursor: pointer;
+            text-align: left;
         }
 
-        .select-control .form-select:hover {
-            border-color: rgba(245, 196, 83, 0.45) !important;
+        .select-control .work-type-trigger:hover,
+        .select-control .work-type-trigger[aria-expanded="true"] {
+            border-color: rgba(245, 196, 83, 0.55) !important;
         }
 
-        .select-control .form-select:focus {
-            border-color: var(--gold) !important;
+        .work-type-value {
+            min-width: 0;
+            overflow: hidden;
+            color: #a7b0bb;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .select-control .form-select option {
-            background: #121419;
+        .work-type-trigger.has-value .work-type-value {
             color: #f8fafc;
+        }
+
+        .select-menu {
+            position: relative;
+            display: grid;
+            gap: 4px;
+            max-height: min(280px, 42vh);
+            overflow-y: auto;
+            padding: 6px;
+            margin-top: 8px;
+            border: 1px solid rgba(245, 196, 83, 0.28);
+            border-radius: 12px;
+            background: #121419;
+        }
+
+        .select-menu[hidden] {
+            display: none !important;
+        }
+
+        .select-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: #d7dce3;
+            cursor: pointer;
+            font: inherit;
+            text-align: left;
+            transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .select-option > i {
+            flex: 0 0 18px;
+            color: #89929e;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .select-option:hover,
+        .select-option:focus-visible {
+            border-color: rgba(245, 196, 83, 0.18);
+            background: rgba(245, 196, 83, 0.08);
+            color: #fff;
+            outline: none;
+        }
+
+        .select-option[aria-selected="true"] {
+            border-color: rgba(245, 196, 83, 0.18);
+            background: rgba(245, 196, 83, 0.12);
+            color: var(--gold);
+        }
+
+        .select-option[aria-selected="true"] > i {
+            color: var(--gold);
+        }
+
+        .select-control .work-type-trigger:focus-visible {
+            border-color: var(--gold) !important;
+            outline: 2px solid rgba(245, 196, 83, 0.2);
+            outline-offset: 2px;
+        }
+
+        .select-control .work-type-trigger .select-leading {
+            left: 16px;
+            font-size: 0.95rem;
+        }
+
+        .select-control .work-type-trigger .select-chevron {
+            right: 17px;
+            color: #9aa3ae;
+            font-size: 0.8rem;
+            transition: transform var(--transition-fast), color var(--transition-fast);
+        }
+
+        .select-control:focus-within .select-chevron,
+        .work-type-trigger[aria-expanded="true"] .select-chevron {
+            color: var(--gold);
+        }
+
+        .work-type-trigger[aria-expanded="true"] .select-chevron {
+            transform: translateY(-50%) rotate(180deg);
         }
 
         .select-leading,
@@ -281,6 +373,12 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
+        }
+
+        #paymentChips {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 12px;
         }
 
         .chip-option {
@@ -323,6 +421,13 @@
 
         .chip-option.selected > i {
             color: var(--gold);
+        }
+
+        #paymentChips .chip-option {
+            flex: 1 1 0;
+            justify-content: center;
+            padding-inline: 12px;
+            white-space: nowrap;
         }
 
         .chip-option[hidden] {
@@ -436,6 +541,13 @@
             }
             .form-grid .form-group.full {
                 grid-column: auto;
+            }
+            #paymentChips {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            #paymentChips.without-robux .chip-option[data-value="discuss"] {
+                grid-column: 1 / -1;
             }
         }
 
@@ -571,18 +683,22 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="workType"><i class="fas fa-list-check" aria-hidden="true"></i>Tipo de Trabajo Requerido <span class="req">*</span></label>
+                    <label class="form-label" id="workTypeLabel"><i class="fas fa-list-check" aria-hidden="true"></i>Tipo de Trabajo Requerido <span class="req">*</span></label>
                     <div class="select-control">
-                        <i class="fas fa-layer-group select-leading" aria-hidden="true"></i>
-                        <select id="workType" class="form-select" aria-describedby="workTypeHint" required>
-                            <!-- Populated dynamically -->
+                        <select id="workType" hidden aria-hidden="true" tabindex="-1">
+                            <option value="">– Selecciona el tipo de trabajo –</option>
                         </select>
-                        <i class="fas fa-chevron-down select-chevron" aria-hidden="true"></i>
+                        <button type="button" class="form-select work-type-trigger" id="workTypeTrigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-required="true" aria-controls="workTypeList" aria-labelledby="workTypeLabel workTypeValue" aria-describedby="workTypeHint">
+                            <i class="fas fa-layer-group select-leading" aria-hidden="true"></i>
+                            <span class="work-type-value" id="workTypeValue">– Selecciona el tipo de trabajo –</span>
+                            <i class="fas fa-chevron-down select-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="select-menu" id="workTypeList" role="listbox" aria-labelledby="workTypeLabel" hidden></div>
                     </div>
                     <span class="field-hint" id="workTypeHint">Elige la opción que mejor describa lo que necesitas.</span>
                 </div>
 
-                <div class="form-group" role="group" aria-labelledby="paymentLabel">
+                <div class="form-group full" role="group" aria-labelledby="paymentLabel">
                     <label class="form-label" id="paymentLabel"><i class="fas fa-wallet" aria-hidden="true"></i>Método de Pago Preferido <span class="req">*</span></label>
                     <div class="chips-row" id="paymentChips">
                         <button type="button" class="chip-option" data-value="usd" aria-pressed="false"><i class="fab fa-paypal" aria-hidden="true"></i><span>USD / PayPal</span></button>
@@ -720,6 +836,119 @@
             ]
         };
 
+        const workOptionIcons = {
+            new_website: 'fa-globe',
+            web_app: 'fa-window-maximize',
+            bug_fix_web: 'fa-bug',
+            ui: 'fa-pen-ruler',
+            other: 'fa-ellipsis',
+            mobile_app: 'fa-mobile-screen-button',
+            desktop_app: 'fa-desktop',
+            new_game: 'fa-gamepad',
+            system: 'fa-gears',
+            bug_fix_game: 'fa-screwdriver-wrench',
+            collab: 'fa-handshake'
+        };
+
+        const workSelect = document.getElementById('workType');
+        const workTypeControl = document.querySelector('.select-control');
+        const workTypeTrigger = document.getElementById('workTypeTrigger');
+        const workTypeValue = document.getElementById('workTypeValue');
+        const workTypeMenu = document.getElementById('workTypeList');
+
+        function closeWorkTypeMenu(returnFocus) {
+            workTypeMenu.hidden = true;
+            workTypeTrigger.setAttribute('aria-expanded', 'false');
+            if (returnFocus) workTypeTrigger.focus();
+        }
+
+        function openWorkTypeMenu() {
+            workTypeMenu.hidden = false;
+            workTypeTrigger.setAttribute('aria-expanded', 'true');
+            const options = workTypeMenu.querySelectorAll('[role="option"]');
+            const selectedIndex = Array.from(options).findIndex(option => option.dataset.value === workSelect.value);
+            (options[selectedIndex >= 0 ? selectedIndex : 0])?.focus();
+        }
+
+        function renderWorkTypeOptions() {
+            workTypeMenu.replaceChildren();
+            Array.from(workSelect.options).filter(option => option.value).forEach(option => {
+                const item = document.createElement('div');
+                item.className = 'select-option';
+                item.id = `workType-option-${option.value}`;
+                item.setAttribute('role', 'option');
+                item.setAttribute('tabindex', '-1');
+                item.setAttribute('aria-selected', String(option.value === workSelect.value));
+                item.dataset.value = option.value;
+                const icon = document.createElement('i');
+                icon.className = `fas ${workOptionIcons[option.value] || 'fa-briefcase'}`;
+                icon.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('span');
+                label.textContent = option.textContent;
+                item.append(icon, label);
+                item.addEventListener('click', () => {
+                    workSelect.value = item.dataset.value;
+                    workTypeValue.textContent = option.textContent;
+                    workTypeTrigger.classList.add('has-value');
+                    workTypeMenu.querySelectorAll('[role="option"]').forEach(menuOption => {
+                        menuOption.setAttribute('aria-selected', String(menuOption === item));
+                    });
+                    closeWorkTypeMenu(true);
+                });
+                workTypeMenu.appendChild(item);
+            });
+            workTypeValue.textContent = workSelect.options[0].textContent;
+            workTypeTrigger.classList.remove('has-value');
+        }
+
+        workTypeTrigger.addEventListener('click', () => {
+            if (workTypeMenu.hidden) openWorkTypeMenu();
+            else closeWorkTypeMenu(false);
+        });
+
+        workTypeTrigger.addEventListener('keydown', event => {
+            if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+                event.preventDefault();
+                if (workTypeMenu.hidden) openWorkTypeMenu();
+            }
+        });
+
+        workTypeMenu.addEventListener('keydown', event => {
+            const options = Array.from(workTypeMenu.querySelectorAll('[role="option"]'));
+            const currentIndex = options.indexOf(event.target);
+            let nextIndex = currentIndex;
+
+            if (event.key === 'ArrowDown') nextIndex = Math.min(currentIndex + 1, options.length - 1);
+            else if (event.key === 'ArrowUp') nextIndex = Math.max(currentIndex - 1, 0);
+            else if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = options.length - 1;
+            else if (event.key === 'Escape') {
+                event.preventDefault();
+                closeWorkTypeMenu(true);
+                return;
+            } else if (event.key === 'Tab') {
+                closeWorkTypeMenu(false);
+                return;
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.target.click();
+                return;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            options[nextIndex]?.focus();
+        });
+
+        workTypeControl.addEventListener('focusout', event => {
+            if (!workTypeControl.contains(event.relatedTarget)) closeWorkTypeMenu(false);
+        });
+
+        document.addEventListener('click', event => {
+            if (!workTypeControl.contains(event.target)) closeWorkTypeMenu(false);
+        });
+
         const faqs = [
             {
                 q: "¿Cuánto tardas en comenzar mi proyecto?",
@@ -790,7 +1019,6 @@
             document.getElementById('categorySelection').style.display = 'none';
             document.getElementById('formContainer').style.display = 'block';
 
-            const workSelect = document.getElementById('workType');
             workSelect.innerHTML = '<option value="">– Selecciona el tipo de trabajo –</option>';
             (workOptions[cat] || []).forEach(opt => {
                 const o = document.createElement('option');
@@ -798,9 +1026,11 @@
                 o.textContent = opt.label;
                 workSelect.appendChild(o);
             });
+            renderWorkTypeOptions();
 
             const robloxUserGroup = document.getElementById('robloxUserGroup');
             const robuxChip = document.getElementById('robuxChip');
+            document.getElementById('paymentChips').classList.toggle('without-robux', cat !== 'juegos');
             if (cat === 'juegos') {
                 robloxUserGroup.style.display = 'flex';
                 robuxChip.hidden = false;
