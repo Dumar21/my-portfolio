@@ -94,23 +94,75 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 40px;
-            max-width: 820px;
+            padding: clamp(24px, 4vw, 40px);
+            max-width: 860px;
             margin: 0 auto 60px;
             backdrop-filter: blur(20px);
             box-shadow: var(--shadow-card);
         }
 
+        .form-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 30px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-heading-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 48px;
+            width: 48px;
+            height: 48px;
+            border: 1px solid rgba(245, 196, 83, 0.24);
+            border-radius: 12px;
+            background: rgba(245, 196, 83, 0.08);
+            color: var(--gold);
+            font-size: 1.15rem;
+        }
+
+        .form-heading-copy {
+            min-width: 0;
+        }
+
+        .form-heading-kicker {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--gold);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .form-heading h2 {
+            margin-bottom: 5px;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.35rem, 3vw, 1.7rem);
+        }
+
+        .form-heading p,
+        .field-hint {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            align-items: start;
+            gap: 24px 20px;
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            min-width: 0;
+            gap: 10px;
         }
 
         .form-group.full {
@@ -118,13 +170,24 @@
         }
 
         .form-label {
-            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.9rem;
             font-weight: 700;
-            color: #cbd5e1;
+            color: #e2e8f0;
+        }
+
+        .form-label > i {
+            width: 16px;
+            color: var(--gold);
+            font-size: 0.85rem;
+            text-align: center;
         }
 
         .form-label .req {
             color: var(--gold);
+            margin-left: -6px;
         }
 
         .form-input,
@@ -133,54 +196,146 @@
             width: 100%;
             background: rgba(14, 18, 27, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: var(--radius-sm);
-            padding: 12px 16px;
+            min-height: 50px;
+            border-radius: 10px;
+            padding: 13px 15px;
             color: #fff;
             font-family: inherit;
             font-size: 0.95rem;
             outline: none;
-            transition: border-color var(--transition-fast);
+            transition: border-color var(--transition-fast), background-color var(--transition-fast);
         }
 
         .form-input:focus,
         .form-select:focus,
         .form-textarea:focus {
             border-color: var(--gold);
-            box-shadow: 0 0 0 3px rgba(245, 196, 83, 0.15);
+            box-shadow: 0 0 0 3px rgba(245, 196, 83, 0.12);
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #68717d;
+        }
+
+        .select-control {
+            position: relative;
+        }
+
+        .select-control .form-select {
+            min-height: 56px;
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 14px 48px 14px 46px;
+            border-radius: 12px !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            background: #101318 !important;
+            cursor: pointer;
+        }
+
+        .select-control .form-select:hover {
+            border-color: rgba(245, 196, 83, 0.45) !important;
+        }
+
+        .select-control .form-select:focus {
+            border-color: var(--gold) !important;
+        }
+
+        .select-control .form-select option {
+            background: #121419;
+            color: #f8fafc;
+        }
+
+        .select-leading,
+        .select-chevron {
+            position: absolute;
+            top: 50%;
+            z-index: 1;
+            color: var(--gold);
+            pointer-events: none;
+            transform: translateY(-50%);
+        }
+
+        .select-leading {
+            left: 16px;
+            font-size: 0.95rem;
+        }
+
+        .select-chevron {
+            right: 17px;
+            color: #9aa3ae;
+            font-size: 0.8rem;
+        }
+
+        .select-control:focus-within .select-chevron {
+            color: var(--gold);
         }
 
         .form-textarea {
             min-height: 130px;
             resize: vertical;
+            line-height: 1.6;
         }
 
         .chips-row {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
-            flex-wrap: wrap;
         }
 
         .chip-option {
-            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            min-height: 46px;
+            padding: 10px 12px;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 8px 16px;
-            border-radius: var(--radius-sm);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.025);
+            font-family: inherit;
+            text-align: left;
             cursor: pointer;
             font-size: 0.85rem;
             font-weight: 700;
             color: var(--text-secondary);
-            transition: all var(--transition-fast);
+            transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
         }
 
-        .chip-option:hover {
+        .chip-option > i {
+            flex: 0 0 16px;
+            color: #a9b0ba;
+            text-align: center;
+        }
+
+        .chip-option:hover,
+        .chip-option:focus-visible {
             color: #fff;
             border-color: rgba(245, 196, 83, 0.4);
+            outline: none;
         }
 
         .chip-option.selected {
-            background: var(--gold-dim);
-            border-color: var(--gold);
+            background: rgba(245, 196, 83, 0.09);
+            border-color: rgba(245, 196, 83, 0.65);
             color: var(--gold);
+        }
+
+        .chip-option.selected > i {
+            color: var(--gold);
+        }
+
+        .chip-option[hidden] {
+            display: none !important;
+        }
+
+        #urgencyRow {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        #urgencyRow .chip-option {
+            justify-content: center;
+            padding-inline: 8px;
         }
 
         .ticket-box {
@@ -201,6 +356,19 @@
             color: var(--gold);
             letter-spacing: 2px;
             margin: 14px 0;
+        }
+
+        .ticket-success-icon {
+            display: grid;
+            place-items: center;
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 14px;
+            border: 1px solid rgba(245, 196, 83, 0.3);
+            border-radius: 14px;
+            background: rgba(245, 196, 83, 0.08);
+            color: var(--gold);
+            font-size: 1.4rem;
         }
 
         .faq-item {
@@ -264,7 +432,24 @@
                 grid-template-columns: 1fr;
             }
             .form-wrapper {
-                padding: 24px;
+                padding: 22px;
+            }
+            .form-grid .form-group.full {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .form-wrapper {
+                padding: 18px;
+            }
+            .chips-row,
+            #urgencyRow {
+                grid-template-columns: 1fr;
+            }
+            #urgencyRow .chip-option {
+                justify-content: flex-start;
+                padding-inline: 12px;
             }
         }
     </style>
@@ -365,56 +550,67 @@
         </div>
 
         <div class="form-wrapper">
-            <h2 style="font-family:'Outfit',sans-serif;font-size:1.8rem;color:#fff;margin-bottom:24px;" id="formSectionTitle">Formulario de Solicitud</h2>
+            <div class="form-heading">
+                <div class="form-heading-icon" aria-hidden="true"><i class="fas fa-file-signature"></i></div>
+                <div class="form-heading-copy">
+                    <span class="form-heading-kicker">Solicitud de proyecto</span>
+                    <h2 id="formSectionTitle">Formulario de Solicitud</h2>
+                    <p>Completa los datos para que pueda entender tu idea y preparar una propuesta.</p>
+                </div>
+            </div>
 
             <div class="form-grid" id="commissionForm">
                 <div class="form-group">
-                    <label class="form-label">Tu Nombre o Alias <span class="req">*</span></label>
-                    <input type="text" id="clientName" class="form-input" placeholder="Ej. Alex" maxlength="60">
+                    <label class="form-label" for="clientName"><i class="fas fa-user" aria-hidden="true"></i>Tu Nombre o Alias <span class="req">*</span></label>
+                    <input type="text" id="clientName" class="form-input" placeholder="Ej. Alex" maxlength="60" autocomplete="name">
                 </div>
 
                 <div class="form-group" id="robloxUserGroup">
-                    <label class="form-label">Usuario de Roblox <span class="req">*</span></label>
-                    <input type="text" id="robloxUser" class="form-input" placeholder="Ej. Dumar21" maxlength="40">
+                    <label class="form-label" for="robloxUser"><i class="fas fa-gamepad" aria-hidden="true"></i>Usuario de Roblox <span class="req">*</span></label>
+                    <input type="text" id="robloxUser" class="form-input" placeholder="Ej. Dumar21" maxlength="40" autocomplete="username">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Tipo de Trabajo Requerido <span class="req">*</span></label>
-                    <select id="workType" class="form-select">
-                        <!-- Populated dynamically -->
-                    </select>
+                    <label class="form-label" for="workType"><i class="fas fa-list-check" aria-hidden="true"></i>Tipo de Trabajo Requerido <span class="req">*</span></label>
+                    <div class="select-control">
+                        <i class="fas fa-layer-group select-leading" aria-hidden="true"></i>
+                        <select id="workType" class="form-select" aria-describedby="workTypeHint" required>
+                            <!-- Populated dynamically -->
+                        </select>
+                        <i class="fas fa-chevron-down select-chevron" aria-hidden="true"></i>
+                    </div>
+                    <span class="field-hint" id="workTypeHint">Elige la opción que mejor describa lo que necesitas.</span>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label">Método de Pago Preferido <span class="req">*</span></label>
+                <div class="form-group" role="group" aria-labelledby="paymentLabel">
+                    <label class="form-label" id="paymentLabel"><i class="fas fa-wallet" aria-hidden="true"></i>Método de Pago Preferido <span class="req">*</span></label>
                     <div class="chips-row" id="paymentChips">
-                        <div class="chip-option" data-value="usd">💵 USD / PayPal</div>
-                        <div class="chip-option" data-value="robux" id="robuxChip">🎮 Robux</div>
-                        <div class="chip-option" data-value="percent">📊 % Ganancias</div>
-                        <div class="chip-option" data-value="discuss">🤝 A convenir</div>
+                        <button type="button" class="chip-option" data-value="usd" aria-pressed="false"><i class="fab fa-paypal" aria-hidden="true"></i><span>USD / PayPal</span></button>
+                        <button type="button" class="chip-option" data-value="robux" id="robuxChip" aria-pressed="false"><i class="fas fa-coins" aria-hidden="true"></i><span>Robux</span></button>
+                        <button type="button" class="chip-option" data-value="percent" aria-pressed="false"><i class="fas fa-chart-line" aria-hidden="true"></i><span>% Ganancias</span></button>
+                        <button type="button" class="chip-option" data-value="discuss" aria-pressed="false"><i class="fas fa-comments" aria-hidden="true"></i><span>A convenir</span></button>
                     </div>
                 </div>
 
                 <div class="form-group full">
-                    <label class="form-label">Descripción Detallada del Proyecto <span class="req">*</span></label>
+                    <label class="form-label" for="description"><i class="fas fa-align-left" aria-hidden="true"></i>Descripción Detallada del Proyecto <span class="req">*</span></label>
                     <textarea id="description" class="form-textarea" placeholder="Explica qué necesitas exactamente: mecánicas, número de scripts, sistemas, referencias o problemas a solucionar. Cuanto más detalle, más rápido podré responder."></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Presupuesto Estimado <span class="req">*</span></label>
-                    <input type="text" id="budget" class="form-input" placeholder="Ej. 30 USD / 3500 Robux">
+                    <label class="form-label" for="budget"><i class="fas fa-coins" aria-hidden="true"></i>Presupuesto Estimado <span class="req">*</span></label>
+                    <input type="text" id="budget" class="form-input" placeholder="Ej. 30 USD / 3500 Robux" inputmode="text">
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label">Nivel de Urgencia</label>
+                <div class="form-group" role="group" aria-labelledby="urgencyLabel">
+                    <label class="form-label" id="urgencyLabel"><i class="fas fa-clock" aria-hidden="true"></i>Nivel de Urgencia</label>
                     <div class="chips-row" id="urgencyRow">
-                        <div class="chip-option" data-value="no_rush">😌 Sin prisa</div>
-                        <div class="chip-option" data-value="normal">⏱ Normal</div>
-                        <div class="chip-option selected" data-value="urgent">🔥 Urgente</div>
+                        <button type="button" class="chip-option" data-value="no_rush" aria-pressed="false"><i class="fas fa-hourglass" aria-hidden="true"></i><span>Sin prisa</span></button>
+                        <button type="button" class="chip-option" data-value="normal" aria-pressed="false"><i class="fas fa-clock" aria-hidden="true"></i><span>Normal</span></button>
+                        <button type="button" class="chip-option selected" data-value="urgent" aria-pressed="true"><i class="fas fa-bolt" aria-hidden="true"></i><span>Urgente</span></button>
                     </div>
                 </div>
 
-                <div class="form-group full">
                 <!-- Prominent ToS Notice Box & Checkbox -->
                 <div class="form-group full" style="margin-top:10px;">
                     <div style="background:rgba(245,196,83,0.06);border:1px solid rgba(245,196,83,0.3);border-left:4px solid var(--gold);border-radius:var(--radius-md);padding:18px 20px;">
@@ -452,7 +648,7 @@
 
             <!-- Success Ticket Result -->
             <div class="ticket-box" id="ticketResult">
-                <div style="font-size:3rem;margin-bottom:8px;">🎟️</div>
+                <div class="ticket-success-icon" aria-hidden="true"><i class="fas fa-ticket"></i></div>
                 <h3 style="font-family:'Outfit',sans-serif;font-size:1.6rem;color:#fff;">¡Solicitud Enviada con Éxito!</h3>
                 <p style="color:var(--text-secondary);font-size:0.95rem;">Guarda tu número de ticket para rastrear el progreso de tu encargo:</p>
                 <div class="ticket-code" id="ticketNum">-</div>
@@ -502,25 +698,25 @@
 
         const workOptions = {
             web: [
-                { value: 'new_website', label: '🌐 Nueva Web / Landing Page' },
-                { value: 'web_app', label: '💻 Aplicación Web' },
-                { value: 'bug_fix_web', label: '🐛 Corrección de Bugs en Web' },
-                { value: 'ui', label: '🎨 Diseño de Interfaz UI/UX' },
-                { value: 'other', label: '💬 Otro encargo' }
+                { value: 'new_website', label: 'Nueva Web / Landing Page' },
+                { value: 'web_app', label: 'Aplicación Web' },
+                { value: 'bug_fix_web', label: 'Corrección de Bugs en Web' },
+                { value: 'ui', label: 'Diseño de Interfaz UI/UX' },
+                { value: 'other', label: 'Otro encargo' }
             ],
             app: [
-                { value: 'mobile_app', label: '📱 Aplicación Móvil' },
-                { value: 'desktop_app', label: '🖥️ Aplicación de Escritorio' },
-                { value: 'ui', label: '🎨 Diseño de Interfaz UI/UX' },
-                { value: 'other', label: '💬 Otro encargo' }
+                { value: 'mobile_app', label: 'Aplicación Móvil' },
+                { value: 'desktop_app', label: 'Aplicación de Escritorio' },
+                { value: 'ui', label: 'Diseño de Interfaz UI/UX' },
+                { value: 'other', label: 'Otro encargo' }
             ],
             juegos: [
-                { value: 'new_game', label: '🎮 Juego Completo desde Cero' },
-                { value: 'system', label: '⚙️ Sistema o Mecánica para Juego Existente' },
-                { value: 'bug_fix_game', label: '🐛 Corrección de Bugs / Optimización' },
-                { value: 'ui', label: '🎨 Diseño de Interfaz UI in-game' },
-                { value: 'collab', label: '🤝 Porcentaje / Revenue Share' },
-                { value: 'other', label: '💬 Otro encargo' }
+                { value: 'new_game', label: 'Juego Completo desde Cero' },
+                { value: 'system', label: 'Sistema o Mecánica para Juego Existente' },
+                { value: 'bug_fix_game', label: 'Corrección de Bugs / Optimización' },
+                { value: 'ui', label: 'Diseño de Interfaz UI in-game' },
+                { value: 'collab', label: 'Porcentaje / Revenue Share' },
+                { value: 'other', label: 'Otro encargo' }
             ]
         };
 
@@ -565,8 +761,12 @@
         // Payment Chips
         document.querySelectorAll('#paymentChips .chip-option').forEach(chip => {
             chip.addEventListener('click', () => {
-                document.querySelectorAll('#paymentChips .chip-option').forEach(c => c.classList.remove('selected'));
+                document.querySelectorAll('#paymentChips .chip-option').forEach(c => {
+                    c.classList.remove('selected');
+                    c.setAttribute('aria-pressed', 'false');
+                });
                 chip.classList.add('selected');
+                chip.setAttribute('aria-pressed', 'true');
                 selectedPayment = chip.dataset.value;
             });
         });
@@ -574,8 +774,12 @@
         // Urgency Chips
         document.querySelectorAll('#urgencyRow .chip-option').forEach(chip => {
             chip.addEventListener('click', () => {
-                document.querySelectorAll('#urgencyRow .chip-option').forEach(c => c.classList.remove('selected'));
+                document.querySelectorAll('#urgencyRow .chip-option').forEach(c => {
+                    c.classList.remove('selected');
+                    c.setAttribute('aria-pressed', 'false');
+                });
                 chip.classList.add('selected');
+                chip.setAttribute('aria-pressed', 'true');
                 selectedUrgency = chip.dataset.value;
             });
         });
@@ -599,10 +803,15 @@
             const robuxChip = document.getElementById('robuxChip');
             if (cat === 'juegos') {
                 robloxUserGroup.style.display = 'flex';
-                robuxChip.style.display = 'block';
+                robuxChip.hidden = false;
             } else {
                 robloxUserGroup.style.display = 'none';
-                robuxChip.style.display = 'none';
+                robuxChip.hidden = true;
+                if (selectedPayment === 'robux') {
+                    selectedPayment = '';
+                    robuxChip.classList.remove('selected');
+                    robuxChip.setAttribute('aria-pressed', 'false');
+                }
             }
         }
 
@@ -702,13 +911,13 @@
 
                 if (data.status === 'open') {
                     banner.className = 'status-badge-lg';
-                    txt.textContent = '🟢 Abierto para nuevas comisiones';
+                    txt.textContent = 'Abierto para nuevas comisiones';
                 } else if (data.status === 'busy') {
                     banner.className = 'status-badge-lg busy';
-                    txt.textContent = '🟡 Ocupado — Lista de espera disponible';
+                    txt.textContent = 'Ocupado — Lista de espera disponible';
                 } else {
                     banner.className = 'status-badge-lg closed';
-                    txt.textContent = '🔴 Cerrado temporalmente';
+                    txt.textContent = 'Cerrado temporalmente';
                     document.getElementById('submitBtn').disabled = true;
                 }
 
@@ -716,7 +925,7 @@
                     slots.textContent = `${data.slots_available} espacio(s) disponibles actualmente`;
                 }
             } catch (e) {
-                document.getElementById('statusText').textContent = '🟢 Disponible para comisiones';
+                document.getElementById('statusText').textContent = 'Disponible para comisiones';
             }
         }
 
