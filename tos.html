@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos del Servicio (ToS) | Dumar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/unslop.css">
+    <link rel="stylesheet" href="css/site.css">
+    <style>
+        .tos-container {
+            padding-top: 130px;
+            padding-bottom: 80px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .tos-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-card);
+            position: relative;
+        }
+
+        .tos-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(245, 196, 83, 0.12);
+            border: 1px solid rgba(245, 196, 83, 0.3);
+            color: var(--gold);
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .tos-notice-box {
+            background: rgba(245, 196, 83, 0.08);
+            border: 1px solid rgba(245, 196, 83, 0.3);
+            border-left: 4px solid var(--gold);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin: 28px 0 36px;
+        }
+
+        .tos-notice-box h4 {
+            color: var(--gold);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tos-notice-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        .tos-notice-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .tos-notice-list li i {
+            color: var(--gold);
+            margin-top: 4px;
+        }
+
+        .tos-section {
+            margin-bottom: 36px;
+        }
+
+        .tos-section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            color: #fff;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+        }
+
+        .tos-section-title i {
+            color: var(--gold);
+            font-size: 1.2rem;
+        }
+
+        .tos-clauses {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .clause-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            transition: all var(--transition-fast);
+        }
+
+        .clause-item:hover {
+            border-color: rgba(245, 196, 83, 0.25);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .clause-icon {
+            color: var(--gold);
+            font-size: 1.1rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .clause-text {
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .clause-text strong {
+            color: #fff;
+        }
+
+        .tos-final-warning {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(20, 25, 38, 0.9) 0%, rgba(14, 18, 27, 0.9) 100%);
+            border: 1px solid rgba(245, 196, 83, 0.35);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .tos-card {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-mesh">
+        <div class="ambient-orb orb-gold"></div>
+        <div class="ambient-orb orb-blue"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="nav-brand">
+                <div class="brand-badge">D</div>
+                <div class="brand-name">Dumar<span>.</span>dev</div>
+            </a>
+
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html#hero" class="nav-link">Inicio</a></li>
+                <li><a href="index.html#clients" class="nav-link">Clientes</a></li>
+                <li><a href="index.html#services" class="nav-link">Servicios</a></li>
+                <li><a href="index.html#portfolio" class="nav-link">Portafolio</a></li>
+                <li><a href="index.html#process" class="nav-link">Proceso</a></li>
+                <li><a href="index.html#contact" class="nav-link">Contacto</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <div class="status-pill">
+                    <div class="status-dot-wrap">
+                        <div class="status-dot"></div>
+                        <div class="status-dot-pulse"></div>
+                    </div>
+                    <span>Disponible</span>
+                </div>
+                <a href="commissions.html" class="btn btn-primary btn-sm">
+                    <i class="fas fa-paper-plane"></i> Cotizar
+                </a>
+                <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container tos-container">
+        <div style="margin-bottom:20px;">
+            <a href="commissions.html" style="color:var(--gold);text-decoration:none;font-weight:700;font-size:0.9rem;display:inline-flex;align-items:center;gap:8px;">
+                <i class="fas fa-arrow-left"></i> Volver a Comisiones
+            </a>
+        </div>
+
+        <div class="tos-card">
+            <span class="tos-badge"><i class="fas fa-file-contract"></i> Términos y Condiciones Oficiales</span>
+            <h1 class="hero-title" style="text-align:left;font-size:clamp(2rem,4vw,3rem);margin-bottom:8px;">
+                Terms of Service <span class="highlight">(ToS)</span>
+            </h1>
+            <p style="color:var(--text-muted);font-size:0.9rem;font-weight:600;">
+                Fecha de vigencia: 08 de Agosto de 2026 • Última actualización
+            </p>
+
+            <!-- Important Notice Box -->
+            <div class="tos-notice-box">
+                <h4><i class="fas fa-exclamation-triangle"></i> AVISO OBLIGATORIO</h4>
+                <p style="color:#cbd5e1;font-size:0.92rem;margin-bottom:14px;line-height:1.5;">
+                    Por favor, lee estos términos y condiciones cuidadosamente antes de solicitar o pagar cualquier servicio. Al encargar una comisión o realizar un pago, declaras y aceptas que:
+                </p>
+                <ul class="tos-notice-list">
+                    <li><i class="fas fa-check-circle"></i> Tienes al menos <strong>13 años de edad</strong>.</li>
+                    <li><i class="fas fa-check-circle"></i> Eres legalmente responsable de realizar compras online con una cuenta verificada o cuentas con autorización de tus tutores.</li>
+                    <li><i class="fas fa-check-circle"></i> Cumplirás y quedarás sujeto a los presentes <strong>Términos del Servicio</strong>.</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>No se permiten reembolsos unilaterales ni contracargos (chargebacks)</strong> bajo ninguna circunstancia (ver Sección 3).</li>
+                </ul>
+            </div>
+
+            <!-- Section 1 -->
+            <section class="tos-section">
+                <h2 class="tos-section-title">
+                    <i class="fas fa-shield-alt"></i> Sección 1 | Prestación del Servicio
+                </h2>
+                <ul class="tos-clauses">
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Cancelaciones previas o en curso:</strong> Me reservo el derecho de cancelar un servicio antes de iniciar el trabajo. Si el trabajo ya ha comenzado y el cliente decide cancelar, <strong>se deberá abonar el porcentaje correspondiente al progreso realizado</strong> hasta la fecha.
+                        </div>
+                    </li>
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Contenido Prohibido (+18 / NSFW):</strong> <strong>No realizo productos, sistemas o servicios de temática +18, NSFW o inapropiada</strong>. Cualquier solicitud de este tipo será rechazada de manera inmediata.
+                        </div>
+                    </li>
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Modificaciones posteriores a la entrega:</strong> Una vez que un producto ha sido entregado y aprobado, cualquier cambio adicional, nueva mecánica o ampliación fuera del alcance inicial requerirá una <strong>tarifa adicional proporcional</strong>.
+                        </div>
+                    </li>
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Protección de Propiedad Intelectual & DMCA:</strong> En caso de problemas de robo, filtración o uso no autorizado de mis sistemas y código sin haber liquidado el pago, <strong>presentaré personalmente una solicitud DMCA ante Roblox Corporation</strong> para dar de baja el contenido infractor.
+                        </div>
+                    </li>
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Clientes Recurrentes:</strong> Para clientes habituales o con historial de confianza, no será obligatorio abonar el 100% al inicio; se podrán acordar pagos por hitos o pagos continuos según la duración y envergadura del proyecto.
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Section 2 -->
+            <section class="tos-section">
+                <h2 class="tos-section-title">
+                    <i class="fas fa-key"></i> Sección 2 | Derechos de Uso y Licencia
+                </h2>
+                <ul class="tos-clauses">
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Prohibición de Reventa y Distribución:</strong> <strong>No puedes distribuir, revender o publicar el producto como propio</strong> a terceros. Si pagaste por el producto para tu juego, eres completamente libre de editarlo, adaptarlo y modificarlo para tu experiencia sin necesidad de aprobación previa, pero bajo ninguna circunstancia venderlo o redistribuirlo comercialmente a otros desarrolladores.
+                        </div>
+                    </li>
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Transferencia de Propiedad:</strong> En caso de que desees vender tu juego o transferir la propiedad del servicio adquirido a otro propietario, deberás contactar directamente a <strong>Dumar (@dumar_.21)</strong> para su debida autorización y registro.
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Section 3 -->
+            <section class="tos-section">
+                <h2 class="tos-section-title">
+                    <i class="fas fa-credit-card"></i> Sección 3 | Pagos y Reembolsos
+                </h2>
+                <ul class="tos-clauses">
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Política de Reembolsos Estricta:</strong> <strong>No se aceptan reembolsos</strong>. Una vez completado el pago total o realizado el anticipo acordado, no se admitirán devoluciones ni cancelaciones injustificadas.
+                        </div>
+                    </li>
+                    <li class="clause-item">
+                        <i class="fas fa-chevron-right clause-icon"></i>
+                        <div class="clause-text">
+                            <strong>Tasa de Conversión Robux (DevEx):</strong> En caso de que el servicio se acuerde y pague en Robux, la comisión se calculará bajo la tasa oficial de conversión de <strong>Roblox Developer Exchange (DevEx)</strong> (estimada al momento de redacción en 10,000 Robux = ~$38 USD).
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Final Warning -->
+            <div class="tos-final-warning">
+                <h3 style="font-family:'Outfit',sans-serif;font-size:1.35rem;color:#fff;margin-bottom:8px;">
+                    ⚠️ Aceptación de los Términos
+                </h3>
+                <p style="color:#cbd5e1;font-size:0.95rem;max-width:650px;margin:0 auto 20px;">
+                    Si no estás de acuerdo con estos Términos y Condiciones, <strong>entonces no estás autorizado a solicitar una comisión ni contratar mis servicios</strong>.
+                </p>
+                <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
+                    <a href="commissions.html" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Entendido, Ir a Comisiones
+                    </a>
+                    <a href="https://docs.google.com/document/d/1BYEEQqiaANqUfJrXy4Wz6HYcE9jBFRHy0pDodUwHLBU/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                        <i class="fas fa-external-link-alt"></i> Ver Documento Original
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-bottom" style="border:none;padding:0;">
+            <p>© 2026 Dumar. Todos los derechos reservados.</p>
+            <div style="display:flex;gap:20px;">
+                <a href="index.html" style="color:var(--gold);text-decoration:none;font-weight:700;">Portafolio</a>
+                <a href="commissions.html" style="color:var(--text-muted);text-decoration:none;">Comisiones</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/site.js?v=4"></script>
+    <script src="js/language.js?v=1"></script>
+</body>
+
+</html>

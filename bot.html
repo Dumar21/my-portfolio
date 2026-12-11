@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Proyecto de bot multifunción para Discord: música, comunidad, moderación y seguridad.">
+    <title>Bot de Discord | Dumar Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/unslop.css">
+    <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/detail-pages.css">
+</head>
+
+<body class="detail-page">
+    <div class="ambient-mesh">
+        <div class="ambient-orb orb-gold"></div>
+        <div class="ambient-orb orb-blue"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="nav-brand">
+                <div class="brand-badge">D</div>
+                <div class="brand-name">Dumar<span>.</span>dev</div>
+            </a>
+
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html#hero" class="nav-link">Inicio</a></li>
+                <li><a href="index.html#clients" class="nav-link">Clientes</a></li>
+                <li><a href="index.html#services" class="nav-link">Servicios</a></li>
+                <li><a href="index.html#portfolio" class="nav-link active">Portafolio</a></li>
+                <li><a href="index.html#process" class="nav-link">Proceso</a></li>
+                <li><a href="index.html#contact" class="nav-link">Contacto</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <div class="status-pill">
+                    <div class="status-dot-wrap">
+                        <div class="status-dot"></div>
+                        <div class="status-dot-pulse"></div>
+                    </div>
+                    <span>Disponible</span>
+                </div>
+                <a href="commissions.html" class="btn btn-primary btn-sm">
+                    <i class="fas fa-paper-plane"></i> Cotizar
+                </a>
+                <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container detail-header">
+        <a href="index.html#portfolio" class="back-nav-btn">
+            <i class="fas fa-arrow-left"></i> Volver a Proyectos
+        </a>
+
+        <p class="detail-eyebrow">Bot de Discord</p>
+        <h1 class="detail-title" id="botTitle">Cargando bot...</h1>
+        <p class="detail-lead" id="botBrief">-</p>
+
+        <div class="detail-meta-row">
+            <div class="meta-pill"><i class="fas fa-user-tag"></i><span>Mi rol:</span><strong id="botRole">-</strong></div>
+            <div class="meta-pill"><i class="fas fa-code"></i><span>Tecnologías:</span><strong id="botTechnologies">-</strong></div>
+        </div>
+
+        <div class="gallery-wrap" id="botGallery" hidden>
+            <div class="main-stage">
+                <img src="" alt="Captura del bot de Discord" id="botMainImg">
+            </div>
+            <div class="thumbs-row" id="botThumbsRow" role="group" aria-label="Capturas del bot" hidden></div>
+        </div>
+
+        <div class="detail-layout">
+            <div class="detail-card">
+                <h2>Sobre el bot</h2>
+                <p id="botDescription">-</p>
+                <h3>Funciones principales</h3>
+                <ul class="features-bullet-list" id="botFeatures"></ul>
+                <h3>Tecnologías y áreas</h3>
+                <div class="project-tags" id="botTags"></div>
+            </div>
+
+            <div class="detail-card">
+                <h2>Servidor de la comunidad</h2>
+                <p>El bot forma parte de KCHONDITOS. Puedes unirte al servidor para conocer la comunidad donde funciona.</p>
+                <div class="links-stack">
+                    <a class="link-action-card" id="botServerLink" href="https://discord.gg/mkr7qGqW2u" target="_blank" rel="noopener noreferrer">
+                        <div class="link-action-content">
+                            <i class="fab fa-discord" aria-hidden="true"></i>
+                            <div>
+                                <h3>Unirme a KCHONDITOS</h3>
+                                <span>Visitar el servidor de Discord</span>
+                            </div>
+                        </div>
+                        <i class="fas fa-arrow-up-right-from-square link-action-arrow" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-banner-detail">
+            <div class="cta-copy">
+                <h2>¿Tienes un proyecto parecido?</h2>
+                <p>Cuéntame qué quieres construir y te ayudaré a definir los siguientes pasos.</p>
+            </div>
+            <a href="commissions.html" class="btn btn-primary btn-lg">
+                <i class="fas fa-paper-plane"></i> Hablemos de tu proyecto
+            </a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-bottom" style="border:none;padding:0;">
+            <p>© 2026 Dumar. Todos los derechos reservados.</p>
+            <a href="index.html" style="color:var(--gold);text-decoration:none;font-weight:700;">Volver al Portafolio</a>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+    <script src="js/site.js?v=4"></script>
+    <script src="js/main.js?v=3"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = Number.parseInt(params.get('id'), 10) || 1;
+            const bot = PORTFOLIO_DATA.bots.find(item => item.id === id);
+
+            if (!bot) {
+                window.location.replace('index.html#portfolio');
+                return;
+            }
+
+            document.title = `${bot.title} | Dumar Portfolio`;
+            document.getElementById('botTitle').textContent = bot.title;
+            document.getElementById('botBrief').textContent = bot.brief;
+            document.getElementById('botDescription').textContent = bot.description;
+            document.getElementById('botRole').textContent = bot.role;
+            document.getElementById('botTechnologies').textContent = bot.technologies.join(' + ');
+            document.getElementById('botServerLink').href = bot.serverInvite;
+
+            const tagsWrap = document.getElementById('botTags');
+            bot.tags.forEach(tag => {
+                const tagElement = document.createElement('span');
+                tagElement.className = 'tag';
+                tagElement.textContent = tag;
+                tagsWrap.appendChild(tagElement);
+            });
+
+            const featuresList = document.getElementById('botFeatures');
+            bot.features.forEach(feature => {
+                const item = document.createElement('li');
+                const icon = document.createElement('i');
+                const text = document.createElement('span');
+                const title = document.createElement('strong');
+                icon.className = 'fas fa-check-circle';
+                icon.setAttribute('aria-hidden', 'true');
+                title.textContent = `${feature.title}: `;
+                text.append(title, document.createTextNode(feature.description));
+                item.append(icon, text);
+                featuresList.appendChild(item);
+            });
+
+            const gallery = document.getElementById('botGallery');
+            const mainImg = document.getElementById('botMainImg');
+            const thumbsRow = document.getElementById('botThumbsRow');
+            if (!bot.images || bot.images.length === 0) return;
+
+            gallery.hidden = false;
+            mainImg.src = bot.images[0];
+            mainImg.alt = `${bot.title} - captura 1`;
+            thumbsRow.hidden = bot.images.length < 2;
+
+            bot.images.forEach((image, index) => {
+                if (bot.images.length < 2) return;
+
+                const thumb = document.createElement('button');
+                const preview = document.createElement('img');
+                thumb.type = 'button';
+                thumb.className = 'thumb-box';
+                thumb.setAttribute('aria-label', `Ver captura ${index + 1}`);
+                thumb.setAttribute('aria-pressed', String(index === 0));
+                preview.src = image;
+                preview.alt = '';
+                preview.loading = 'lazy';
+                thumb.appendChild(preview);
+                thumb.addEventListener('click', () => {
+                    mainImg.style.opacity = '0.3';
+                    setTimeout(() => {
+                        mainImg.src = image;
+                        mainImg.alt = `${bot.title} - captura ${index + 1}`;
+                        mainImg.style.opacity = '1';
+                    }, 150);
+                    thumbsRow.querySelectorAll('.thumb-box').forEach(button => {
+                        button.setAttribute('aria-pressed', String(button === thumb));
+                    });
+                });
+                thumbsRow.appendChild(thumb);
+            });
+        });
+    </script>
+    <script src="js/language.js?v=1"></script>
+</body>
+
+</html>

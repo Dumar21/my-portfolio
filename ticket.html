@@ -1,569 +1,465 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Ticket – Dumar</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Rastrear Ticket de Comisión | Dumar Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/unslop.css">
+    <link rel="stylesheet" href="css/site.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        html { scroll-behavior:smooth; }
-
-        :root {
-            --gold: #d4af37; --gold-light: #f4d03f;
-            --gold-dim: rgba(212,175,55,.15); --gold-border: rgba(212,175,55,.3);
-            --bg:#0a0a0a; --bg2:#141414; --bg3:#1a1a1a;
-            --text:#e0e0e0; --muted:#777;
-            --green:#4bb543; --red:#e74c3c; --yellow:#f39c12; --blue:#3498db;
+        .ticket-header {
+            padding-top: 130px;
+            padding-bottom: 30px;
+            text-align: center;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
-            color: #e0e0e0;
-            min-height: 100vh;
+        .search-box-wrap {
+            max-width: 580px;
+            margin: 0 auto 50px;
+            position: relative;
         }
 
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(26, 26, 26, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 20px 0;
-            z-index: 1000;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-            transform: translateY(-100%);
-            animation: slideDown 0.5s ease forwards 0.3s;
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-card);
+            transition: border-color var(--transition-fast);
         }
 
-        @keyframes slideDown {
-            to { transform: translateY(0); }
+        .search-input-group:focus-within {
+            border-color: var(--gold);
+            box-shadow: 0 0 25px var(--gold-glow);
         }
 
-        .navbar.scrolled {
-            background: rgba(10, 10, 10, 0.98);
-            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
+        .search-input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 1.1rem;
+            font-family: 'Outfit', monospace;
+            padding: 10px 16px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
-        .nav-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
+        .ticket-result-card {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto 60px;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .tr-header {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .tr-badge {
+            display: inline-flex;
             align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.88rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .nav-logo {
-            font-size: 1.5em;
-            font-weight: bold;
-            background: linear-gradient(135deg, #ffffff 0%, #d4af37 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            cursor: pointer;
-            transition: transform 0.3s ease;
-        }
+        .pill-pending { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; }
+        .pill-reviewing { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; }
+        .pill-accepted { background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4); color: #c084fc; }
+        .pill-in_progress { background: rgba(245, 196, 83, 0.15); border: 1px solid rgba(245, 196, 83, 0.4); color: var(--gold); }
+        .pill-delivered { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; }
+        .pill-rejected { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; }
 
-        .nav-logo:hover {
-            transform: scale(1.05);
-        }
-
-        .nav-menu {
+        .timeline-container {
             display: flex;
-            gap: 40px;
-            list-style: none;
-        }
-
-        @media (max-width: 968px) {
-            .nav-menu {
-                position: fixed;
-                top: -100%;
-                left: 0;
-                flex-direction: column;
-                background: rgba(10, 10, 10, 0.98);
-                width: 100%;
-                padding: 20px;
-                gap: 20px;
-                transition: top 0.3s ease;
-                border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-                backdrop-filter: blur(10px);
-                z-index: 999;
-            }
-
-            .nav-menu.active {
-                top: 70px;
-            }
-
-            .nav-toggle {
-                display: flex;
-                flex-direction: column;
-                gap: 5px;
-                cursor: pointer;
-                padding: 5px;
-                transition: all 0.3s ease;
-                z-index: 1000;
-            }
-
-            .nav-toggle span {
-                width: 25px;
-                height: 3px;
-                background: #d4af37;
-                transition: all 0.3s ease;
-                transform-origin: center;
-            }
-
-            .nav-toggle.active span:nth-child(1) {
-                transform: rotate(45deg) translate(6px, 6px);
-            }
-
-            .nav-toggle.active span:nth-child(2) {
-                opacity: 0;
-            }
-
-            .nav-toggle.active span:nth-child(3) {
-                transform: rotate(-45deg) translate(6px, -6px);
-            }
-        }
-
-        .nav-link {
-            color: #e0e0e0;
-            text-decoration: none;
-            font-weight: 500;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 36px;
             position: relative;
-            transition: color 0.3s ease;
-            font-size: 16px;
+            padding-left: 20px;
         }
 
-        .nav-link::after {
+        .timeline-container::before {
             content: '';
             position: absolute;
-            bottom: -5px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: linear-gradient(90deg, #d4af37, #f4d03f);
-            transition: width 0.3s ease;
+            left: 35px;
+            top: 15px;
+            bottom: 15px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.08);
         }
 
-        .nav-link:hover {
-            color: #d4af37;
-        }
-
-        .nav-link:hover::after {
-            width: 100%;
-        }
-
-        .nav-toggle {
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-            cursor: pointer;
-        }
-
-        .nav-toggle span {
-            width: 25px;
-            height: 3px;
-            background: #d4af37;
-            transition: all 0.3s ease;
-        }
-        
-        .particles {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .particle {
-            position: absolute;
-            width: 3px;
-            height: 3px;
-            background: #d4af37;
-            border-radius: 50%;
-            animation: float 15s infinite;
-            opacity: 0.3;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) translateX(0); }
-            50% { transform: translateY(-100px) translateX(50px); }
-        }
-
-        /* ── HERO ── */
-        .hero { padding:130px 24px 60px; text-align:center; background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(212,175,55,.07) 0%,transparent 70%); position: relative; overflow: hidden; }
-        .hero h1 { font-size:clamp(2em,5vw,3.2em); font-weight:800; background:linear-gradient(135deg,#fff 30%,var(--gold) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:12px; position: relative; z-index: 1; }
-        .hero p { color:var(--muted); max-width:500px; margin:0 auto 40px; line-height:1.7; position: relative; z-index: 1; }
-
-        /* ── SEARCH ── */
-        .search-wrap { max-width:500px; margin:0 auto; display:flex; gap:12px; }
-        .search-wrap input {
-            flex:1; background:var(--bg3); border:1px solid #2a2a2a; border-radius:12px;
-            padding:16px 20px; color:var(--text); font-size:1.05em; font-family:inherit;
-            outline:none; transition:border-color .2s; letter-spacing:.05em; text-transform:uppercase;
-        }
-        .search-wrap input::placeholder { text-transform:none; letter-spacing:0; color:var(--muted); }
-        .search-wrap input:focus { border-color:var(--gold-border); }
-        .search-btn {
-            padding:0 28px; background:linear-gradient(135deg,var(--gold),var(--gold-light));
-            border:none; border-radius:12px; color:#0a0a0a; font-weight:800;
-            cursor:pointer; font-size:1em; transition:all .2s;
-        }
-        .search-btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(212,175,55,.4); }
-
-        /* ── MAIN ── */
-        .main { max-width:700px; margin:0 auto; padding:40px 24px 80px; }
-
-        /* ── RESULT CARD ── */
-        .result-card {
-            background:var(--bg3); border:1px solid #2a2a2a;
-            border-radius:20px; overflow:hidden; display:none;
-            animation:fadeUp .4s ease both;
-        }
-        @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-
-        .result-header {
-            padding:28px 32px;
-            border-bottom:1px solid #222;
-            display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;
-        }
-        .result-header h2 { font-size:1.5em; color:#fff; }
-        .result-header .ticket-id { font-size:.85em; color:var(--muted); margin-top:4px; font-family:monospace; letter-spacing:.06em; }
-
-        .status-pill {
-            padding:8px 18px; border-radius:50px; font-size:.85em; font-weight:700;
-            border:1px solid; white-space:nowrap;
-        }
-        .pill-pending   { border-color:var(--muted); color:var(--muted); background:rgba(136,136,136,.08); }
-        .pill-reviewing { border-color:var(--blue);  color:var(--blue);  background:rgba(52,152,219,.1); }
-        .pill-accepted  { border-color:var(--green); color:var(--green); background:rgba(75,181,67,.1); }
-        .pill-rejected  { border-color:var(--red);   color:var(--red);   background:rgba(231,76,60,.1); }
-        .pill-working   { border-color:var(--yellow);color:var(--yellow);background:rgba(243,156,18,.1); }
-        .pill-delivered { border-color:#9b59b6;      color:#9b59b6;      background:rgba(155,89,182,.1); }
-
-        /* ── TIMELINE ── */
-        .timeline { padding:32px; }
         .tl-step {
-            display:flex; gap:18px; position:relative; padding-bottom:32px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            position: relative;
         }
-        .tl-step:last-child { padding-bottom:0; }
-        .tl-step:not(:last-child)::before {
-            content:''; position:absolute;
-            left:19px; top:40px; bottom:0; width:2px;
-            background:linear-gradient(to bottom,var(--tl-color,#333),#222);
+
+        .tl-icon-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            z-index: 2;
+            flex-shrink: 0;
+            background: #0d1017;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-muted);
         }
-        .tl-icon {
-            width:40px; height:40px; border-radius:50%; flex-shrink:0;
-            display:flex; align-items:center; justify-content:center;
-            font-size:.95em; border:2px solid;
-            transition:all .3s;
+
+        .tl-step.done .tl-icon-circle {
+            background: #10b981;
+            border-color: #10b981;
+            color: #07080b;
         }
-        .tl-step.done   .tl-icon { background:rgba(75,181,67,.15); border-color:var(--green); color:var(--green); }
-        .tl-step.active .tl-icon { background:rgba(212,175,55,.15); border-color:var(--gold); color:var(--gold); animation:glow .8s ease-in-out infinite alternate; }
-        .tl-step.future .tl-icon { background:#1a1a1a; border-color:#333; color:#444; }
-        @keyframes glow { to { box-shadow:0 0 12px rgba(212,175,55,.4); } }
 
-        .tl-content { padding-top:6px; }
-        .tl-content h4 { font-size:1em; font-weight:700; color:#fff; margin-bottom:4px; }
-        .tl-step.future .tl-content h4 { color:#444; }
-        .tl-content p { font-size:.88em; color:var(--muted); line-height:1.5; }
-
-        /* ── DETAILS ── */
-        .details-grid {
-            padding:0 32px 32px;
-            display:grid; grid-template-columns:1fr 1fr; gap:14px;
+        .tl-step.active .tl-icon-circle {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #07080b;
+            box-shadow: 0 0 15px var(--gold-glow);
         }
-        .detail-item { background:var(--bg2); border-radius:10px; padding:14px 16px; }
-        .detail-label { font-size:.75em; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
-        .detail-value { font-size:.95em; color:#ddd; font-weight:600; }
 
-        /* ── ADMIN NOTE ── */
-        .admin-note {
-            margin:0 32px 32px; padding:16px 20px;
-            background:rgba(212,175,55,.06); border:1px solid var(--gold-border);
-            border-radius:12px; display:none;
+        .tl-step.rejected .tl-icon-circle {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #fff;
         }
-        .admin-note .note-label { font-size:.75em; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
-        .admin-note .note-text { font-size:.9em; color:var(--text); line-height:1.6; }
 
-        /* ── NOT FOUND ── */
-        .not-found {
-            text-align:center; padding:60px 24px; display:none;
-            animation:fadeUp .4s ease both;
+        .tl-text h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 4px;
         }
-        .not-found .nf-icon { font-size:3em; margin-bottom:16px; }
-        .not-found h3 { color:#fff; font-size:1.4em; margin-bottom:8px; }
-        .not-found p { color:var(--muted); line-height:1.6; }
 
-        /* ── LOADING ── */
-        .loading-state { text-align:center; padding:60px; display:none; }
-        .loading-state .spin { width:36px; height:36px; border:3px solid #222; border-top-color:var(--gold); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 16px; }
-        @keyframes spin { to{transform:rotate(360deg)} }
+        .tl-text p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
 
-        @media(max-width:600px) {
-            .search-wrap { flex-direction:column; }
-            .search-btn { padding:16px; }
-            .details-grid { grid-template-columns:1fr; }
-            .result-header { flex-direction:column; }
+        .details-grid-ticket {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+
+        .dt-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .dt-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .dt-val {
+            font-size: 0.95rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .note-box {
+            background: rgba(245, 196, 83, 0.08);
+            border: 1px solid rgba(245, 196, 83, 0.3);
+            border-radius: var(--radius-md);
+            padding: 18px 24px;
+            margin-bottom: 30px;
+            display: none;
         }
     </style>
 </head>
+
 <body>
-
-<nav class="navbar" id="navbar">
-    <div class="nav-container">
-        <div class="nav-logo" onclick="scrollToTop()">Dumar</div>
-        <ul class="nav-menu" id="navMenu">
-            <li><a href="index.html" class="nav-link">Home</a></li>
-            <li><a href="web.html" class="nav-link">Web</a></li>
-            <li><a href="app.html" class="nav-link">App</a></li>
-            <li><a href="juegos.html" class="nav-link">Juegos</a></li>
-            <li><a href="index.html#contact" class="nav-link">Contact</a></li>
-            <li><a href="commissions.html" class="nav-link">Commissions</a></li>
-        </ul>
-        <div class="nav-toggle" id="navToggle">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
+    <div class="ambient-mesh">
+        <div class="ambient-orb orb-gold"></div>
+        <div class="ambient-orb orb-blue"></div>
     </div>
-</nav>
+    <div class="bg-grid"></div>
 
-<section class="hero">
-    <div class="particles" id="particles"></div>
-    <h1>Track your ticket</h1>
-    <p>Enter your ticket number to see the current status of your commission request.</p>
-    <div class="search-wrap" style="position: relative; z-index: 1;">
-        <input type="text" id="ticketInput" placeholder="e.g. DM-A3B7KC" maxlength="12" onkeydown="if(event.key==='Enter')searchTicket()">
-        <button class="search-btn" onclick="searchTicket()"><i class="fas fa-search"></i></button>
-    </div>
-</section>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="nav-brand">
+                <div class="brand-badge">D</div>
+                <div class="brand-name">Dumar<span>.</span>dev</div>
+            </a>
 
-<div class="main">
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html#hero" class="nav-link">Inicio</a></li>
+                <li><a href="index.html#clients" class="nav-link">Clientes</a></li>
+                <li><a href="index.html#services" class="nav-link">Servicios</a></li>
+                <li><a href="index.html#portfolio" class="nav-link">Portafolio</a></li>
+                <li><a href="index.html#process" class="nav-link">Proceso</a></li>
+                <li><a href="index.html#contact" class="nav-link">Contacto</a></li>
+            </ul>
 
-    <div class="loading-state" id="loadingState">
-        <div class="spin"></div>
-        <p style="color:var(--muted)">Looking up your ticket…</p>
-    </div>
-
-    <div class="not-found" id="notFound">
-        <div class="nf-icon">🔍</div>
-        <h3>Ticket not found</h3>
-        <p>Double-check the number and try again.<br>Tickets look like: <strong style="color:var(--gold)">DM-A3B7KC</strong></p>
-    </div>
-
-    <div class="result-card" id="resultCard">
-
-        <div class="result-header">
-            <div>
-                <h2 id="rcName">Commission by —</h2>
-                <div class="ticket-id" id="rcTicket">—</div>
+            <div class="nav-actions">
+                <div class="status-pill">
+                    <div class="status-dot-wrap">
+                        <div class="status-dot"></div>
+                        <div class="status-dot-pulse"></div>
+                    </div>
+                    <span>Disponible</span>
+                </div>
+                <a href="commissions.html" class="btn btn-primary btn-sm">
+                    <i class="fas fa-paper-plane"></i> Cotizar
+                </a>
+                <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+                    <span></span><span></span><span></span>
+                </button>
             </div>
-            <div class="status-pill" id="rcPill">—</div>
+        </div>
+    </nav>
+
+    <main class="container ticket-header">
+        <span class="section-badge"><i class="fas fa-search"></i> Estado en Vivo</span>
+        <h1 class="hero-title" style="margin-bottom:14px;">Rastrea tu <span>Ticket de Comisión</span></h1>
+        <p class="hero-subtitle" style="margin-bottom:36px;">Ingresa el código que recibiste al enviar tu solicitud (ej. DM-XXXXXX).</p>
+
+        <!-- Search Input -->
+        <div class="search-box-wrap">
+            <div class="search-input-group">
+                <input type="text" id="ticketInput" class="search-input-field" placeholder="DM-XXXXXX" maxlength="15">
+                <button class="btn btn-primary" onclick="searchTicket()">
+                    <i class="fas fa-search"></i> Consultar
+                </button>
+            </div>
         </div>
 
-        <!-- Admin note (if any) -->
-        <div class="admin-note" id="adminNote">
-            <div class="note-label"><i class="fas fa-comment-alt"></i> Message from Dumar</div>
-            <div class="note-text" id="adminNoteText"></div>
+        <div id="loadingState" style="display:none;color:var(--gold);font-weight:700;margin-bottom:30px;">
+            <i class="fas fa-spinner fa-spin"></i> Buscando información del ticket...
         </div>
 
-        <!-- Timeline -->
-        <div class="timeline" id="timeline"></div>
+        <div id="notFound" style="display:none;color:#f87171;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);padding:18px;border-radius:var(--radius-md);max-width:580px;margin:0 auto 40px;">
+            <i class="fas fa-times-circle"></i> No se encontró ningún ticket con ese código. Verifica el número e intenta nuevamente.
+        </div>
 
-        <!-- Details -->
-        <div class="details-grid" id="detailsGrid"></div>
+        <!-- Result Card -->
+        <div class="ticket-result-card" id="resultCard">
+            <div class="tr-header">
+                <div>
+                    <h3 style="font-family:'Outfit',sans-serif;font-size:1.5rem;color:#fff;margin-bottom:4px;" id="rcName">Comisión</h3>
+                    <span style="font-family:'Outfit',monospace;color:var(--gold);font-weight:800;font-size:1.1rem;" id="rcTicket">DM-000000</span>
+                </div>
+                <div class="tr-badge" id="rcPill">Pendiente</div>
+            </div>
 
-    </div>
+            <!-- Admin Note if present -->
+            <div class="note-box" id="adminNote">
+                <h4 style="color:var(--gold);font-size:0.95rem;margin-bottom:6px;"><i class="fas fa-comment-dots"></i> Mensaje de Dumar:</h4>
+                <p id="adminNoteText" style="color:#cbd5e1;font-size:0.92rem;line-height:1.5;"></p>
+            </div>
 
-</div>
+            <!-- Timeline Steps -->
+            <div class="timeline-container" id="timeline"></div>
 
-<script>
-const SUPABASE_URL = 'https://gaxohanwkayubyzypmwu.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdheG9oYW53a2F5dWJ5enlwbXd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTk4NDIsImV4cCI6MjA5MjUzNTg0Mn0.940Rv8zOaC_Q8evvsD-3U0rXpoLF__vb83NrOkKOl78';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            <!-- Summary Details -->
+            <div class="details-grid-ticket" id="detailsGrid"></div>
+        </div>
+    </main>
 
-// ── Status config ──
-const STATUS_CONFIG = {
-    pending:   { label:'Received',    icon:'fa-inbox',         pill:'pill-pending',   step:0 },
-    reviewing: { label:'Under Review',icon:'fa-search',        pill:'pill-reviewing', step:1 },
-    accepted:  { label:'Accepted',    icon:'fa-check-circle',  pill:'pill-accepted',  step:2 },
-    rejected:  { label:'Rejected',    icon:'fa-times-circle',  pill:'pill-rejected',  step:2 },
-    working:   { label:'In Progress', icon:'fa-code',          pill:'pill-working',   step:3 },
-    delivered: { label:'Delivered',   icon:'fa-gift',          pill:'pill-delivered', step:4 }
-};
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-bottom" style="border:none;padding:0;">
+            <p>© 2026 Dumar. Todos los derechos reservados.</p>
+            <a href="index.html" style="color:var(--gold);text-decoration:none;font-weight:700;">Volver al Portafolio</a>
+        </div>
+    </footer>
 
-const STEPS = [
-    { icon:'fa-inbox',    label:'Request Received',    desc:'Your commission request has been received.' },
-    { icon:'fa-search',   label:'Under Review',        desc:'Reviewing the details of your request.' },
-    { icon:'fa-handshake',label:'Accepted / Evaluated',desc:'Decision made — accepted or adjusted.' },
-    { icon:'fa-code',     label:'In Progress',         desc:'Actively working on your commission.' },
-    { icon:'fa-gift',     label:'Delivered',           desc:'Work delivered and completed!' },
-];
+    <script src="js/site.js?v=4"></script>
+    <script>
+        const SUPABASE_URL = 'https://gaxohanwkayubyzypmwu.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdheG9oYW53a2F5dWJ5enlwbXd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTk4NDIsImV4cCI6MjA5MjUzNTg0Mn0.940Rv8zOaC_Q8evvsD-3U0rXpoLF__vb83NrOkKOl78';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const WORK_LABELS = {
-    new_game:'New Game (Roblox)', system:'Script / System', ui:'UI Design',
-    bug_fix_game:'Bug fixing (Roblox)', 
-    new_website:'New Website', web_app:'Web Application', bug_fix_web:'Bug fixing (Web)',
-    mobile_app:'Mobile App', desktop_app:'Desktop App',
-    collab:'Collab / Rev. share', other:'Other'
-};
-const PAYMENT_LABELS = { usd:'💵 USD', robux:'🎮 Robux', percent:'📊 % Revenue', discuss:'🤝 Discuss' };
-const URGENCY_LABELS = { no_rush:'😌 No rush', normal:'⏱ Normal', urgent:'🔥 Urgent' };
+        const STATUS_CONFIG = {
+            pending:     { label:'Pendiente de Revisión', pill:'pill-pending', step:0 },
+            reviewing:   { label:'En Evaluación', pill:'pill-reviewing', step:1 },
+            accepted:    { label:'Aceptado / En Espera', pill:'pill-accepted', step:2 },
+            in_progress: { label:'En Desarrollo', pill:'pill-in_progress', step:3 },
+            delivered:   { label:'Entregado y Completado', pill:'pill-delivered', step:4 },
+            rejected:    { label:'No Aceptado', pill:'pill-rejected', step:2 }
+        };
 
-async function searchTicket() {
-    const raw = document.getElementById('ticketInput').value.trim().toUpperCase();
-    if (!raw) return;
+        const STEPS = [
+            { icon:'fa-inbox', label:'Solicitud Recibida', desc:'Tu encargo ha quedado registrado en el sistema.' },
+            { icon:'fa-search', label:'Evaluación de Alcance', desc:'Analizando la complejidad, scripts y plazos.' },
+            { icon:'fa-handshake', label:'Aceptado / En Cola', desc:'Presupuesto acordado y turno asignado.' },
+            { icon:'fa-code', label:'Desarrollo Activo', desc:'Trabajando en el código, sistemas o interfaz.' },
+            { icon:'fa-gift', label:'Entrega y Pruebas', desc:'Proyecto entregado, testeado y verificado.' }
+        ];
 
-    hide('resultCard'); hide('notFound');
-    show('loadingState');
+        const WORK_LABELS = {
+            new_game:'Juego Completo (Roblox)', system:'Sistema / Script', ui:'Diseño UI/UX',
+            bug_fix_game:'Corrección de Bugs (Roblox)', new_website:'Nueva Web', web_app:'App Web',
+            bug_fix_web:'Bugs Web', mobile_app:'App Móvil', desktop_app:'App Escritorio',
+            collab:'Colaboración / %', other:'Otro'
+        };
+        const URGENCY_LABELS = { normal:'Normal', urgent:'Urgente' };
+        let ticketCreatedAt = null;
 
-    try {
-        const { data, error } = await sb
-            .from('commissions')
-            .select('*')
-            .eq('ticket_id', raw)
-            .single();
-
-        hide('loadingState');
-
-        if (error || !data) { show('notFound'); return; }
-
-        renderResult(data);
-        show('resultCard');
-
-    } catch(e) {
-        hide('loadingState');
-        show('notFound');
-    }
-}
-
-function renderResult(d) {
-    const cfg = STATUS_CONFIG[d.status] || STATUS_CONFIG.pending;
-
-    // Header
-    document.getElementById('rcName').textContent = `Commission by ${d.client_name}`;
-    document.getElementById('rcTicket').textContent = d.ticket_id;
-    const pill = document.getElementById('rcPill');
-    pill.textContent = cfg.label;
-    pill.className = 'status-pill ' + cfg.pill;
-
-    // Admin note
-    const noteBox = document.getElementById('adminNote');
-    if (d.admin_note) {
-        document.getElementById('adminNoteText').textContent = d.admin_note;
-        noteBox.style.display = 'block';
-    } else {
-        noteBox.style.display = 'none';
-    }
-
-    // Timeline
-    const tl = document.getElementById('timeline');
-    tl.innerHTML = '';
-    const currentStep = d.status === 'rejected' ? 2 : cfg.step;
-    const isRejected  = d.status === 'rejected';
-
-    STEPS.forEach((step, i) => {
-        let state = 'future';
-        if (i < currentStep) state = 'done';
-        if (i === currentStep) state = 'active';
-
-        const div = document.createElement('div');
-        div.className = 'tl-step ' + state;
-        div.style.setProperty('--tl-color', state === 'done' ? 'var(--green)' : state === 'active' ? 'var(--gold)' : '#333');
-
-        let iconOverride = step.icon;
-        let labelOverride = step.label;
-        let descOverride = step.desc;
-
-        if (i === 2 && isRejected && state === 'active') {
-            iconOverride = 'fa-times-circle';
-            labelOverride = 'Rejected';
-            descOverride = 'This commission was not accepted. Feel free to submit a new request with adjusted details.';
+        function formatTicketDate(value) {
+            const locale = window.siteLanguage && window.siteLanguage.get() === 'en' ? 'en-US' : 'es-ES';
+            return new Date(value).toLocaleDateString(locale, { year:'numeric', month:'long', day:'numeric' });
         }
 
-        div.innerHTML = `
-            <div class="tl-icon"><i class="fas ${iconOverride}"></i></div>
-            <div class="tl-content">
-                <h4>${labelOverride}</h4>
-                <p>${state !== 'future' ? descOverride : 'Pending'}</p>
-            </div>`;
-        tl.appendChild(div);
-    });
+        async function searchTicket() {
+            const raw = document.getElementById('ticketInput').value.trim().toUpperCase();
+            if (!raw) return;
 
-    // Details
-    const dg = document.getElementById('detailsGrid');
-    const date = new Date(d.created_at).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
-    const details = [
-        { label:'Work type',    value: WORK_LABELS[d.work_type] || d.work_type },
-        { label:'Budget',       value: d.budget },
-        { label:'Payment',      value: PAYMENT_LABELS[d.payment_method] || d.payment_method },
-        { label:'Urgency',      value: URGENCY_LABELS[d.urgency] || d.urgency },
-        { label:'Submitted',    value: date },
-        { label:'Roblox user',  value: d.roblox_user },
-    ];
-    dg.innerHTML = details.map(x => `
-        <div class="detail-item">
-            <div class="detail-label">${x.label}</div>
-            <div class="detail-value">${x.value || '—'}</div>
-        </div>`).join('');
-}
+            document.getElementById('resultCard').style.display = 'none';
+            document.getElementById('notFound').style.display = 'none';
+            document.getElementById('loadingState').style.display = 'block';
 
-function show(id) { document.getElementById(id).style.display = 'block'; }
-function hide(id) { document.getElementById(id).style.display = 'none'; }
+            try {
+                const { data, error } = await sb
+                    .from('commissions')
+                    .select('*')
+                    .eq('ticket_id', raw)
+                    .single();
 
-// Pre-fill from URL param (?ticket=DM-XXXXX)
-const params = new URLSearchParams(location.search);
-if (params.get('ticket')) {
-    document.getElementById('ticketInput').value = params.get('ticket');
-    searchTicket();
-}
+                document.getElementById('loadingState').style.display = 'none';
 
-function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+                if (error || !data) {
+                    document.getElementById('notFound').style.display = 'block';
+                    return;
+                }
 
-window.addEventListener('scroll', () => {
-    const navbar = document.getElementById('navbar');
-    if (window.scrollY > 100) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-});
+                renderResult(data);
+                document.getElementById('resultCard').style.display = 'block';
 
-document.getElementById('navToggle').addEventListener('click', () => {
-    document.getElementById('navMenu').classList.toggle('active');
-    document.getElementById('navToggle').classList.toggle('active');
-});
+            } catch (e) {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('notFound').style.display = 'block';
+            }
+        }
 
-document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-        document.getElementById('navMenu').classList.remove('active');
-        document.getElementById('navToggle').classList.remove('active');
-    });
-});
+        function renderResult(d) {
+            const cfg = STATUS_CONFIG[d.status] || STATUS_CONFIG.pending;
+            ticketCreatedAt = d.created_at;
 
-function createParticles() {
-    const container = document.getElementById('particles');
-    for (let i = 0; i < 30; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        particle.style.left = Math.random() * 100 + '%';
-        particle.style.top = Math.random() * 100 + '%';
-        particle.style.animationDelay = Math.random() * 15 + 's';
-        particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
-        container.appendChild(particle);
-    }
-}
-createParticles();
-</script>
+            document.getElementById('rcName').textContent = `Comisión de ${d.client_name}`;
+            document.getElementById('rcTicket').textContent = d.ticket_id;
+            const pill = document.getElementById('rcPill');
+            pill.textContent = cfg.label;
+            pill.className = 'tr-badge ' + cfg.pill;
+
+            // Admin note
+            const noteBox = document.getElementById('adminNote');
+            if (d.admin_note) {
+                document.getElementById('adminNoteText').textContent = d.admin_note;
+                noteBox.style.display = 'block';
+            } else {
+                noteBox.style.display = 'none';
+            }
+
+            // Timeline
+            const tl = document.getElementById('timeline');
+            tl.innerHTML = '';
+            const currentStep = d.status === 'rejected' ? 2 : cfg.step;
+            const isRejected = d.status === 'rejected';
+
+            STEPS.forEach((step, i) => {
+                let state = 'future';
+                if (i < currentStep) state = 'done';
+                if (i === currentStep) state = isRejected ? 'rejected' : 'active';
+
+                const div = document.createElement('div');
+                div.className = 'tl-step ' + state;
+
+                let icon = step.icon;
+                let title = step.label;
+                let desc = step.desc;
+
+                if (i === 2 && isRejected) {
+                    icon = 'fa-times-circle';
+                    title = 'No Aceptado';
+                    desc = 'Esta solicitud no pudo ser aceptada en este momento. Puedes enviar un nuevo formulario con otros requisitos.';
+                }
+
+                div.innerHTML = `
+                    <div class="tl-icon-circle"><i class="fas ${icon}"></i></div>
+                    <div class="tl-text">
+                        <h4>${title}</h4>
+                        <p>${state !== 'future' ? desc : 'Pendiente'}</p>
+                    </div>
+                `;
+                tl.appendChild(div);
+            });
+
+            // Details
+            const dg = document.getElementById('detailsGrid');
+            const date = formatTicketDate(d.created_at);
+            const details = [
+                { label:'Tipo de Trabajo', val: WORK_LABELS[d.work_type] || d.work_type },
+                { label:'Presupuesto', val: d.budget },
+                { label:'Pago', val: d.payment_method?.toUpperCase() || '—' },
+                { label:'Urgencia', val: URGENCY_LABELS[d.urgency] || d.urgency || 'Normal' },
+                { label:'Enviado el', val: date, isDate: true },
+                { label:'Usuario Roblox', val: d.roblox_user || 'N/A' },
+            ];
+            dg.innerHTML = details.map(x => `
+                <div class="dt-item">
+                    <span class="dt-label">${x.label}</span>
+                    <span class="dt-val"${x.isDate ? ' data-ticket-date' : ''}>${x.val}</span>
+                </div>
+            `).join('');
+        }
+
+        window.addEventListener('site-language-change', () => {
+            const dateElement = document.querySelector('[data-ticket-date]');
+            if (ticketCreatedAt && dateElement) dateElement.textContent = formatTicketDate(ticketCreatedAt);
+        });
+
+        // URL query parameter pre-fill
+        const urlParams = new URLSearchParams(location.search);
+        if (urlParams.get('ticket')) {
+            document.getElementById('ticketInput').value = urlParams.get('ticket');
+            searchTicket();
+        }
+    </script>
+    <script src="js/language.js?v=1"></script>
 </body>
+
 </html>
